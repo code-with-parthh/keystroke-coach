@@ -90,6 +90,9 @@ const mistakeList = document.getElementById("mistake-list");
 const wpmChart = document.getElementById("wpm-chart");
 const historyList = document.getElementById("history-list");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
+const attemptModal = document.getElementById("attempt-modal");
+const modalBody = document.getElementById("modal-body");
+const closeModalBtn = document.getElementById("close-modal-btn");
 
 // App state
 let currentCategory = "Paragraph";
@@ -331,29 +334,71 @@ function renderWpmChart(history) {
 }
 
 /**
+ * Open the Attempt Inspector modal with full details for one saved attempt.
+ */
+function openAttemptModal(item) {
+  const dateStr = new Date(item.date).toLocaleString();
+  const category = item.category || "Paragraph";
+  const correct = typeof item.correctCount === "number" ? item.correctCount : "—";
+  const incorrect = typeof item.incorrectCount === "number" ? item.incorrectCount : "—";
+  const duration = typeof item.duration === "number" ? `${item.duration}s` : "—";
+
+  const mistakeEntries = item.mistakes ? Object.entries(item.mistakes).sort((a, b) => b[1] - a[1]) : [];
+  const mistakesHtml = mistakeEntries.length
+    ? mistakeEntries.map(([k, v]) => `<span class="mistake-chip">${k}: ${v}x</span>`).join("")
+    : '<span class="muted-text">No mistakes in this attempt!</span>';
+
+  modalBody.innerHTML = `
+    <p class="history-date">${dateStr} · <strong>${category}</strong></p>
+    <div class="modal-grid">
+      <div class="metric"><span class="metric-label">WPM</span><span class="metric-value">${item.wpm}</span></div>
+      <div class="metric"><span class="metric-label">Accuracy</span><span class="metric-value">${item.accuracy}%</span></div>
+      <div class="metric"><span class="metric-label">Correct / Wrong</span><span class="metric-value">${correct} / ${incorrect}</span></div>
+      <div class="metric"><span class="metric-label">Longest Streak</span><span class="metric-value">${item.streak}</span></div>
+      <div class="metric"><span class="metric-label">Duration</span><span class="metric-value">${duration}</span></div>
+    </div>
+    <div>
+      <p class="metric-label" style="margin-bottom: 0.4rem;">Mistyped Letters</p>
+      <div class="modal-mistakes">${mistakesHtml}</div>
+    </div>
+  `;
+  attemptModal.classList.remove("hidden");
+}
+
+function closeAttemptModal() {
+  attemptModal.classList.add("hidden");
+}
+
+/**
  * Render the past attempts list (most recent first).
+ * Clicking any attempt opens its detailed inspector modal.
  */
 function renderHistory(history) {
   historyList.innerHTML = "";
 
   if (history.length === 0) {
-    historyList.innerHTML = '<li class="muted-text">Complete a passage to see your history.</li>';
+    historyList.innerHTML = '<li class="muted-text">No attempts yet. Complete a passage to see your history.</li>';
     return;
   }
 
   for (const item of history) {
     const li = document.createElement("li");
-    li.className = "history-item";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "history-item history-item-btn";
     const dateStr = new Date(item.date).toLocaleString([], {
       month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit"
     });
-    li.innerHTML = `
-      <span class="history-date">${dateStr}</span>
+    const category = item.category || "Paragraph";
+    btn.innerHTML = `
+      <span class="history-date">${dateStr} · ${category}</span>
       <span class="history-stats">${item.wpm} WPM · ${item.accuracy}% · Streak ${item.streak}</span>
     `;
+    btn.addEventListener("click", () => openAttemptModal(item));
+    li.appendChild(btn);
     historyList.appendChild(li);
   }
 }
@@ -499,11 +544,18 @@ function finishAttempt(correctCount, incorrectCount = 0) {
 
   typingInput.disabled = true;
 
+  const durationSec = Math.max(1, Math.round(elapsedMs / 1000));
+  const incorrectKeystrokes = Math.max(0, totalKeystrokes - correctKeystrokes);
+
   saveAttempt({
     date: new Date().toISOString(),
+    category: currentCategory,
     wpm,
     accuracy,
+    correctCount: correctKeystrokes,
+    incorrectCount: incorrectKeystrokes,
     streak: longestStreak,
+    duration: durationSec,
     mistakes: sessionMistakes
   });
   refreshAnalytics();
@@ -556,6 +608,15 @@ useCustomTextBtn.addEventListener("click", applyCustomText);
 typingInput.addEventListener("input", handleTypingInput);
 tryAgainBtn.addEventListener("click", resetPractice);
 clearHistoryBtn.addEventListener("click", clearHistory);
+closeModalBtn.addEventListener("click", closeAttemptModal);
+attemptModal.addEventListener("click", (e) => {
+  if (e.target === attemptModal) closeAttemptModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !attemptModal.classList.contains("hidden")) {
+    closeAttemptModal();
+  }
+});
 
 // Start the app
 resetPractice();
