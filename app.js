@@ -74,6 +74,9 @@ const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
 const liveWpmEl = document.getElementById("live-wpm");
 const liveAccuracyEl = document.getElementById("live-accuracy");
+const liveCorrectEl = document.getElementById("live-correct");
+const liveIncorrectEl = document.getElementById("live-incorrect");
+const liveTimeEl = document.getElementById("live-time");
 const liveStreakEl = document.getElementById("live-streak");
 const resultsSection = document.getElementById("results-section");
 const resultWpm = document.getElementById("result-wpm");
@@ -176,9 +179,9 @@ function calculateAccuracy(correctCount, totalTyped) {
 }
 
 /**
- * Update the live speed, accuracy, and streak display while typing.
+ * Update the live speed, accuracy, correct/incorrect counts, remaining time, and streak.
  */
-function updateLiveStats(correctCount) {
+function updateLiveStats(correctCount, incorrectCount = 0) {
   const elapsedMs = startTime ? Date.now() - startTime : 0;
   // Clamp to at least 1000ms while typing so WPM doesn't spike wildly on the first letter
   const liveWpm = elapsedMs > 0 ? calculateWPM(correctCount, Math.max(elapsedMs, 1000)) : 0;
@@ -186,21 +189,33 @@ function updateLiveStats(correctCount) {
 
   liveWpmEl.textContent = `${liveWpm} WPM`;
   liveAccuracyEl.textContent = `${liveAccuracy}%`;
+  liveCorrectEl.textContent = `${correctCount}`;
+  liveIncorrectEl.textContent = `${incorrectCount}`;
   liveStreakEl.textContent = `${currentStreak}`;
+
+  if (selectedDuration > 0) {
+    const remaining = Math.max(0, Math.ceil(selectedDuration - elapsedMs / 1000));
+    liveTimeEl.textContent = `${remaining}s`;
+  } else {
+    liveTimeEl.textContent = "∞";
+  }
 }
 
 /**
- * Count currently correct characters in the passage.
+ * Count currently correct and incorrect characters in the passage.
  */
-function countCurrentCorrect(typed) {
-  let count = 0;
+function countCurrentMatches(typed) {
+  let correct = 0;
+  let incorrect = 0;
   const limit = Math.min(typed.length, currentPassage.length);
   for (let i = 0; i < limit; i++) {
     if (typed[i] === currentPassage[i]) {
-      count++;
+      correct++;
+    } else {
+      incorrect++;
     }
   }
-  return count;
+  return { correct, incorrect };
 }
 
 /**
@@ -390,14 +405,14 @@ function handleTypingInput() {
   if (startTime === null && typed.length > 0) {
     startTime = Date.now();
     liveTimerId = setInterval(() => {
-      const currentCorrect = countCurrentCorrect(typingInput.value);
-      updateLiveStats(currentCorrect);
+      const { correct, incorrect } = countCurrentMatches(typingInput.value);
+      updateLiveStats(correct, incorrect);
 
       // Auto-finish if a timed duration was selected and time is up
       if (selectedDuration > 0 && !isFinished) {
         const elapsedSec = (Date.now() - startTime) / 1000;
         if (elapsedSec >= selectedDuration) {
-          finishAttempt(currentCorrect);
+          finishAttempt(correct, incorrect);
         }
       }
     }, 250);
@@ -407,6 +422,7 @@ function handleTypingInput() {
 
   const spans = passageDisplay.querySelectorAll("span");
   let correctCount = 0;
+  let incorrectCount = 0;
 
   for (let i = 0; i < spans.length; i++) {
     const span = spans[i];
@@ -418,24 +434,25 @@ function handleTypingInput() {
         correctCount++;
       } else {
         span.classList.add("wrong");
+        incorrectCount++;
       }
     } else if (i === typed.length) {
       span.classList.add("current");
     }
   }
 
-  updateLiveStats(correctCount);
+  updateLiveStats(correctCount, incorrectCount);
 
   // Finish the attempt once the user reaches the end of the passage
   if (typed.length >= currentPassage.length) {
-    finishAttempt(correctCount);
+    finishAttempt(correctCount, incorrectCount);
   }
 }
 
 /**
  * Compute final metrics, save the attempt, and update the UI.
  */
-function finishAttempt(correctCount) {
+function finishAttempt(correctCount, incorrectCount = 0) {
   if (isFinished) return;
   isFinished = true;
 
@@ -451,6 +468,8 @@ function finishAttempt(correctCount) {
   // Sync live display with final values
   liveWpmEl.textContent = `${wpm} WPM`;
   liveAccuracyEl.textContent = `${accuracy}%`;
+  liveCorrectEl.textContent = `${correctCount}`;
+  liveIncorrectEl.textContent = `${incorrectCount}`;
   liveStreakEl.textContent = `${currentStreak}`;
 
   resultWpm.textContent = `${wpm} WPM`;

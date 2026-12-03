@@ -195,6 +195,14 @@ body {
   color: var(--accent);
 }
 
+.live-stat-value.live-correct {
+  color: var(--correct);
+}
+
+.live-stat-value.live-wrong {
+  color: var(--wrong);
+}
+
 /* Passage display: >= 20px, calm, readable */
 .passage {
   font-size: 1.35rem;
