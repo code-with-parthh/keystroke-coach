@@ -3,63 +3,113 @@
 
 const STORAGE_KEY = "typing_coach_history";
 
-// Local sample passages organized by category and difficulty
+// Original sample passages organized by Category -> Difficulty -> Length
+// Each category has genuinely different structure and length:
+// Paragraph = medium, Poetry = line-structured stanzas, Story = longest narrative, Technical = code & CS syntax.
 const PASSAGE_BANK = {
   Paragraph: {
-    Easy: [
-      "Practice makes progress. Keep your eyes on the screen and let your fingers find each key with a steady rhythm.",
-      "Small daily habits build lasting skills. Focus on accuracy first, and typing speed will naturally follow over time."
-    ],
-    Medium: [
-      "Consistent effort turns awkward motions into effortless muscle memory. Slow down whenever errors start to appear, then build pace gradually.",
-      "Good posture and relaxed wrists help you type longer without strain. Keep both hands balanced near the home row."
-    ],
-    Hard: [
-      "Precision under pressure separates seasoned typists from hurried amateurs: rhythmic cadence, minimal backtracking, and deliberate finger placement yield remarkable velocity.",
-      "Deliberate practice requires honest feedback; tracking recurring keystroke slips exposes subtle habits that otherwise persist unnoticed."
-    ]
+    Easy: {
+      Short:
+        "Morning light fills the kitchen as people brew tea and check the weather. Simple routines calm the mind before a busy day begins.\n\nA short walk outside without a phone helps us notice trees, fresh air, and quiet streets.",
+      Medium:
+        "Technology connects classrooms and libraries across the world in seconds. Students can watch science experiments, read free books, and practice new skills from home.\n\nStill, learning works best when tools stay simple and distractions stay low. Taking short breaks away from screens helps memory settle, keeps eyes rested, and makes every study session feel calm and productive.",
+      Long:
+        "Clean water, healthy soil, and shade trees keep neighborhoods cool and livable. When towns plant native gardens along sidewalks, birds and bees return quickly, and rainwater soaks into the ground instead of flooding busy roads.\n\nSchools can join this effort by starting small compost bins and teaching students how food scraps turn into rich soil. Even a single window box of herbs teaches patience, daily care, and respect for nature.\n\nOver months, these small habits grow into a cleaner city where science feels practical and hopeful."
+    },
+    Medium: {
+      Short:
+        "Modern solar panels turn sunlight into electricity without burning fuel or making noise. Homes with rooftop arrays can power lights, laptops, and kitchen appliances during bright afternoons.\n\nAs battery prices drop, stored solar energy keeps neighborhoods running smoothly even after sunset.",
+      Medium:
+        "Public libraries have quietly evolved far beyond shelves of paper books. Today, a library card often unlocks audiobooks, coding workshops, language courses, and quiet desks with reliable internet access for anyone in the community.\n\nWhen students gather in shared spaces to study, they learn how to focus alongside others. Good education is not only about memorizing facts; it is about asking thoughtful questions, testing ideas, and helping neighbors discover new tools.",
+      Long:
+        "Every time you send a message across a city, invisible pulses of light race through hair-thin glass fibers beneath the streets. Engineers design these networks so millions of conversations travel side by side without mixing together.\n\nYet the fastest hardware cannot replace clear human communication. Writing a concise note, listening carefully to feedback, and explaining an idea in plain language remain essential skills in every career.\n\nWhen we pair reliable technology with patience and curiosity, digital tools serve people rather than rushing them. Balanced habits let us enjoy instant information while still protecting time for deep reading and restful sleep."
+    },
+    Hard: {
+      Short:
+        "Atmospheric scientists measure subtle shifts in ocean temperature, wind shear, and cloud albedo to refine seasonal climate models. Small calibration errors compound rapidly across decades, so researchers cross-check satellite telemetry against anchored buoys.",
+      Medium:
+        "Urban planners increasingly rely on permeable pavements, bioswales, and reflective roofs to mitigate heat-island effects in dense metropolitan corridors. Rather than channeling storm runoff into overwhelmed concrete culverts, green infrastructure slows water flow and filters heavy particulates naturally.\n\nSimultaneously, civic educators emphasize data literacy so residents can interpret air-quality sensors, energy dashboards, and transit schedules with confidence. Informed communities make resilient, long-term policy choices.",
+      Long:
+        "Cognitive scientists distinguish between effortless familiarity and durable mastery: rereading highlighted notes feels productive, yet active recall—forcing the brain to retrieve concepts without cues—forges far stronger neural pathways.\n\nIn digital workspaces, constant notifications fragment attention into shallow intervals, imposing a measurable switching cost after every interruption. Designing calm software interfaces with predictable typography, muted contrasts, and intentional pauses restores sustained concentration.\n\nUltimately, whether mastering a musical instrument, debugging distributed systems, or improving typing precision, deliberate practice rewards steady rhythm over frantic haste. Tracking specific mistakes turns vague frustration into actionable insight."
+    }
   },
   Poetry: {
-    Easy: [
-      "Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood.",
-      "Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all."
-    ],
-    Medium: [
-      "I wandered lonely as a cloud that floats on high o'er vales and hills, when all at once I saw a crowd of golden daffodils.",
-      "The woods are lovely, dark and deep, but I have promises to keep, and miles to go before I sleep."
-    ],
-    Hard: [
-      "Do not go gentle into that good night; old age should burn and rave at close of day; rage, rage against the dying of the light.",
-      "Because I could not stop for Death, He kindly stopped for me; the carriage held but just ourselves and Immortality."
-    ]
+    Easy: {
+      Short:
+        "Soft rain taps the windowpane,\nSilver drops along the glass.\nClouds drift slowly down the lane,\nQuiet minutes gently pass.\n\nTea is warm inside my cup,\nPages open on my knee.\nEvening settles softly up,\nCalm as any dusk could be.",
+      Medium:
+        "Morning wakes the quiet street,\nGolden light on brick and stone.\nSparrows hop on tiny feet,\nSinging songs they call their own.\n\nBreezes stir the maple leaves,\nShadows dance across the floor.\nEvery open window breathes\nFreshness from the world outdoors.\n\nStep by step the hours glide,\nNothing rushes, nothing strains.\nPeaceful thoughts remain inside\nWhile the gentle daylight wanes.",
+      Long:
+        "A lantern glows beside the bay,\nWhere fishing boats return at night.\nThe restless tide has slipped away,\nAnd left the harbor calm and bright.\n\nAlong the pier the ropes are tied,\nThe salty air is cool and clear.\nWith steady oars and nothing sighed,\nThe sailors rest from all the year.\n\nAbove the mast a single star\nKeeps watch above the sleeping foam.\nNo storm can reach them where they are,\nNow every ship is safely home.\n\nThe village windows dim to sleep,\nThe crickets hum a steady tune.\nWhile silver waters softly keep\nThe quiet mirror of the moon.\n\nTomorrow brings another dawn,\nWith painted hulls and sails unfurled.\nUntil the night has fully gone,\nSilence holds the coastal world."
+    },
+    Medium: {
+      Short:
+        "Beneath the cedar's crooked bough,\nThe moss remembers winter's weight;\nYet green shoots push through gravel now,\nUnbothered by the seasons' gate.\n\nNo trumpet sounds when petals wake,\nNo clock commands the brook to run;\nEarth keeps the quiet vow she makes\nEach morning to the patient sun.",
+      Medium:
+        "Between the keystroke and the thought,\nA bridge of rhythm starts to grow;\nEach hesitant mistake is caught,\nAnd teaches fingers where to go.\n\nAt first the letters stumble past,\nLike pebbles tossed along a stream;\nToo eager to arrive too fast,\nWe miss the cadence of the theme.\n\nThen patience slows the hurried hand,\nAnd steady patterns take their place;\nThe mind and muscle understand\nThat accuracy governs pace.",
+      Long:
+        "Across the valley, copper clouds\nUnroll above the sleeping wheat;\nThe distant thunder speaks aloud\nWhere autumn wind and evening meet.\n\nA cyclist pedals toward the hill,\nHer headlamp slicing through the mist;\nThe roadside pines stand dark and still,\nBy sudden gusts of raindrops kissed.\n\nInside the station, warm and dry,\nA kettle whistles on the stove;\nOld maps are pinned against the sky\nOf painted plaster, blue as clove.\n\nThe train arrives with iron grace,\nItsamber lamps a steady line;\nFamiliar shadows fill the space\nBeneath the weathered platform sign.\n\nWe carry stories in our coats,\nOf places left and roads ahead;\nLike folded paper, ink, and notes\nThat wait until the page is read."
+    },
+    Hard: {
+      Short:
+        "Clockwork constellations wheel\nThrough velvet voids of measured space;\nAstrolabes of brass and steel\nTrace ellipses none can erase.\n\nThough telescopes divide the night\nInto exact, chromatic bands,\nStill wonder lingers in the light\nThat slips between our instruments.",
+      Medium:
+        "Obsidian reflections gleam\nAcross the harbor's ink-black glass,\nWhere sodium-vapor streetlights stream\nAnd ferryboats in silence pass.\n\nConsider how a single spark—\nA syllable, a half-heard chime—\nCan illuminate the cavernous dark\nAnd anchor memory in time.\n\nYet language strains against the edge\nOf everything we cannot name:\nA promise whispered on a ledge,\nA winter hearth's receding flame.",
+      Long:
+        "Before the cartographer's compass spun,\nOr mariners charted the trade-wind's arc,\nOld sailors steered by the setting sun\nAnd constellations after dark.\n\nThey read the swell of pelagic foam,\nThe kelp-lined drift, the petrel's flight;\nEach subtle omen pointed home\nThrough shifting corridors of night.\n\nNow satellites in orbit sweep\nAbove the equator's azure seam,\nTranslating canyons of the deep\nInto a luminous data stream.\n\nYet standing on a windy pier,\nWith salt-spray stinging cheek and brow,\nThe ancient mystery draws near—\nUnmeasured then, unmeasured now.\n\nFor instruments may weigh the sea\nAnd parse the tempest's barometric core,\nWhile leaving room for poetry\nWhere breakers thunder on the shore."
+    }
   },
   Story: {
-    Easy: [
-      "The lighthouse keeper climbed the spiral stairs as thunder rolled across the bay, carrying a brass lantern in his hand.",
-      "Every morning at six, the baker unlocked the wooden door, letting the warm scent of fresh sourdough drift down the street."
-    ],
-    Medium: [
-      "Maya opened the dusty attic trunk and found a folded map inked in silver, pointing toward an island no modern chart had ever named.",
-      "When the train pulled into the quiet mountain station, snow was already dusting the iron roof and the empty wooden benches."
-    ],
-    Hard: [
-      "Beneath the observatory dome, gears whirred in measured synchronization while the astronomer logged celestial coordinates into her leather-bound ledger.",
-      "Across the rain-slicked cobblestones, the courier darted between shuttered market stalls, clutching a wax-sealed dispatch against his coat."
-    ]
+    Easy: {
+      Short:
+        "Liam found a stray orange cat sitting on his porch during a heavy Tuesday rainstorm. The cat had a tiny silver bell on its collar, but no name tag.\n\n\"You look soaked,\" Liam said, opening the door with a dry towel in his hands. The cat stepped inside, shook its paws, and purred loudly.\n\nAfter drying off, Liam took a photo and posted flyers around the block. An hour later, Mrs. Patel knocked on the door with tears of joy. \"That is Mango!\" she laughed. \"He slipped out when I carried groceries inside.\" From that day on, Mango visited Liam's porch every sunny afternoon.",
+      Medium:
+        "Every Saturday morning, Nora helped her grandfather sort boxes in his tiny clock repair shop on Elm Street. Brass gears, tiny springs, and glass faces covered the wooden workbench like pieces of a puzzle.\n\n\"Why do people still fix old watches when phones tell the time?\" Nora asked, holding a dusty pocket watch up to the lamp.\n\nGrandfather smiled and adjusted his magnifying glasses. \"Because a phone tells you the hour, but a watch carries a story,\" he replied. \"This one belonged to a train conductor who never missed a stop for thirty years.\"\n\nCarefully, he showed Nora how to clean the balance wheel with a soft brush and add a single drop of oil. When she wound the crown, a faint, steady ticking filled the quiet room.\n\n\"Listen to that,\" Grandfather whispered. \"It just needed a little patience.\" By noon, the watch was keeping perfect time again, and Nora wrote a small tag with the owner's name. She realized that fixing things with your own hands felt much better than throwing them away.",
+      Long:
+        "The school science fair was only two days away, and Samir's cardboard volcano refused to stand straight. Every time he poured baking soda into the crater, the damp paper leaned to one side like a tired tent.\n\n\"Maybe I should just switch to a poster,\" Samir sighed, wiping red paint from his sleeve.\n\nHis older sister, Aisha, walked into the garage carrying a roll of masking tape and a pair of scissors. \"Wait a minute,\" she said. \"Why is it tipping over?\"\n\nSamir pointed to the narrow base. \"I built the top too wide and the bottom too thin.\"\n\n\"Then let's give it a real foundation,\" Aisha suggested. Together, they cut four sturdy cardboard triangles and taped them inside the hollow cone as support ribs. Next, they placed a clean plastic bottle in the center so the vinegar mixture would never soak the paper.\n\nOn Friday morning, the gymnasium buzzed with nervous students, glowing LED boards, and spinning paper windmills. When the judges stopped at Samir's table, his hands shook slightly as he poured the warm vinegar into the funnel.\n\nA bright orange foam surged over the rim, steady and dramatic, without a single wobble. One of the judges leaned closer and smiled. \"Great structural design,\" she noted on her clipboard. \"You solved an engineering problem before you even started the chemical reaction.\"\n\nWalking home that afternoon with a blue ribbon pinned to his backpack, Samir grinned at Aisha. The volcano had taught him more than chemistry; it had taught him that every strong project begins with a solid base."
+    },
+    Medium: {
+      Short:
+        "The lighthouse keeper climbed the iron spiral stairs as autumn fog rolled across the harbor. At the top, the brass lamp flickered weakly, its glass lens clouded by salt spray.\n\n\"Not tonight,\" Marcus muttered, pulling a clean rag from his coat pocket. A cargo ferry was due past the reef before midnight, and the foghorn alone would not guide it safely.\n\nHe polished the curved prism until the beam cut sharply through the mist. Ten minutes later, two short blasts echoed from the dark water—the ferry captain's thank-you signal.",
+      Medium:
+        "Maya opened the dusty attic trunk and discovered a folded chart inked in faded silver, pointing toward a rocky cove no modern map had named. Beside it lay a brass compass whose needle spun twice before settling steadily north.\n\n\"Look at the date in the corner,\" her brother Leo said, squinting under the bare attic bulb. \"1924. That is the summer Great-Aunt Clara sailed the coast.\"\n\nCurious, they packed flashlights, water bottles, and a notebook, then hiked the coastal trail at low tide. Waves hissed against dark basalt cliffs as gulls wheeled overhead. Around the third headland, the trail narrowed to a ledge hidden behind wild sea grass.\n\n\"There it is!\" Maya called out. Carved into a flat boulder was the same three-ringed emblem drawn on Clara's chart. Beneath an overhang of stone sat a sealed tin box.\n\nInside, wrapped in oiled canvas, were no gold coins—only a small glass bottle of beach glass, a dried pressed fern, and a handwritten note: \"To whoever walks this shore next, keep looking closely at the world.\" Maya smiled and placed the box back carefully, adding a dated ticket stub from their own hike before heading home.",
+      Long:
+        "When the evening train pulled into the quiet mountain station, frost was already tracing lace patterns across the waiting-room windows. Elena stepped onto the timber platform with a battered violin case and a single canvas bag.\n\nShe had traveled four hours to audition for the winter chamber orchestra, yet a sudden snowstorm had delayed the regional line by ninety minutes. The stationmaster glanced up from his ledger. \"If you are heading to Cedar Hall, the main road is closed,\" he warned gently. \"Only the footbridge over the gorge is clear.\"\n\nElena checked her watch: twenty-five minutes until the final audition slot closed. Pulling her wool scarf tighter, she thanked him and hurried down the lantern-lit path toward the river.\n\nWind howled through the pine canyon, rattling the wooden planks of the suspension bridge. Halfway across, a sharp gust nearly wrenched the violin case from her mittened grip. She crouched low, waited for the squall to pass, and counted steady breaths until she reached the far bank.\n\nAt Cedar Hall, snow melted from her coat onto the marble foyer as the stage manager opened the heavy oak doors. \"Elena Vance?\" he asked in surprise. \"We thought the storm kept you away.\"\n\n\"Almost,\" she replied, rubbing warmth back into her fingers.\n\nOnce on stage, the silence of the hall felt gentler than the wind outside. She raised her bow, closed her eyes, and played the opening adagio—not rushing a single measure, letting every note ring clear and unhurried. When the final chord faded, all three judges set down their pencils and applauded. She had arrived late, cold, and breathless, yet she had played the truest music of her life."
+    },
+    Hard: {
+      Short:
+        "Beneath the observatory dome, brass gears whirred in measured synchronization while Dr. Lin logged celestial coordinates into her leather-bound ledger. Outside, sleet drummed against the shuttered slit.\n\n\"Telemetry confirms an orbital anomaly,\" her assistant called from the console. \"Seven arc-seconds off prediction.\"\n\nLin leaned over the eyepiece, adjusting the vernier dial. \"Good,\" she murmured. \"Anomalies are where real science begins.\"",
+      Medium:
+        "Across the rain-slicked cobblestones, the courier darted between shuttered market stalls, clutching a wax-sealed dispatch against his wool coat. Midnight bells chimed from the clocktower as he slipped into the narrow alley behind the printshop.\n\n\"You're three minutes behind schedule,\" whispered the compositor, holding a brass oil lamp near the cellar stairs.\n\n\"The river bridge was patrolled,\" the courier answered, catching his breath. \"Had to cross by the stone weir.\"\n\nInside, the iron press smelled of linseed ink and damp paper. Within twenty minutes, they set the lead type, locked the chase, and pulled the first damp broadsheet—preserving a testimony that morning's tide would carry across the bay.",
+      Long:
+        "For eleven years, cartographer Julian Mercer had been obsessed with the blank margin on nineteenth-century maritime charts—a stretch of shoals where magnetic compasses reportedly drifted without warning. Colleagues dismissed the old logbooks as sailor superstition, attributing every discrepancy to poor chronometers or unrecorded currents.\n\n\"You cannot map a rumor, Julian,\" his department chair had reminded him before the expedition departed.\n\nYet aboard the research vessel *Albatross*, the magnetometer needle began oscillating the moment they crossed the forty-second parallel. Julian stood on the drenched aft deck beside chief engineer Priya Nair, watching green trace lines spike across the oscilloscope.\n\n\"It isn't atmospheric,\" Priya said, tapping the shielded housing. \"The anomaly is localized beneath the seabed—dense magnetite basalt, likely an ancient volcanic ridge.\"\n\n\"Which means the nineteenth-century captains weren't careless,\" Julian replied, his pen flying across waterproof vellum. \"They were sailing directly over a natural magnetic lens.\"\n\nOver the next seventy-two hours, the crew ran systematic sonar transects through swells that tossed coffee mugs from the galley tables. By the third dawn, a jagged underwater seam emerged on the plotting screen—fourteen kilometers long, previously uncharted on any bathymetric survey.\n\nWhen the *Albatross* docked in Halifax, Julian carried neither treasure nor sensational headlines—only three rolls of verified contour plots and a corrected declination table. Yet at the autumn symposium, even the department chair stood to inspect the charts. Sometimes, Julian reflected, progress does not mean inventing something brand new; it means listening carefully enough to old evidence to see what everyone else overlooked."
+    }
   },
   Technical: {
-    Easy: [
-      "Clean code is easy to read and simple to maintain. Write small functions, name them clearly, and test your work.",
-      "Save your changes often and write short commit messages that explain why a change was made."
-    ],
-    Medium: [
-      "A pure function always returns the same output for the same input and avoids mutating shared application state.",
-      "When debugging network requests, inspect status codes, headers, and response payloads before changing client logic."
-    ],
-    Hard: [
-      "Asynchronous pipelines require careful error propagation, idempotent retries, and bounded concurrency to prevent cascading timeouts under heavy load.",
-      "Wrapping localStorage reads inside try/catch blocks prevents malformed JSON payloads from crashing client-side initialization."
-    ]
+    Easy: {
+      Short:
+        "def greet(name):\n    return f\"Hello, {name}!\"\n\nusers = [\"Ada\", \"Lin\", \"Sam\"]\nfor u in users:\n    print(greet(u))\n# Output: 3 lines",
+      Medium:
+        "const scores = [82, 91, 76, 95];\nlet total = 0;\n\nfor (let i = 0; i < scores.length; i++) {\n  total += scores[i];\n}\n\nconst avg = total / scores.length;\nconsole.log(\"Average:\", avg);",
+      Long:
+        "<!-- Simple HTML & CSS Card -->\n<div class=\"card\">\n  <h2>Status: 200 OK</h2>\n  <p>Latency: 42ms</p>\n  <button id=\"retry-btn\">Retry</button>\n</div>\n\n<style>\n.card {\n  padding: 16px;\n  border: 1px solid #22D3EE;\n  border-radius: 12px;\n}\n</style>"
+    },
+    Medium: {
+      Short:
+        "function binarySearch(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+      Medium:
+        "import math\n\ndef cosine_similarity(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    norm_a = math.sqrt(sum(x * x for x in a))\n    norm_b = math.sqrt(sum(y * y for y in b))\n    if norm_a == 0 or norm_b == 0:\n        return 0.0\n    return round(dot / (norm_a * norm_b), 4)\n\nprint(cosine_similarity([1, 2, 3], [2, 4, 6]))",
+      Long:
+        "// Event-driven state update in vanilla JS\nconst state = { count: 0, errors: [] };\n\nfunction updateUI(next) {\n  const badge = document.querySelector(\"#status\");\n  if (!badge) return;\n  badge.textContent = `Count: ${next.count} | Errors: ${next.errors.length}`;\n}\n\nasync function fetchMetrics(url) {\n  try {\n    const res = await fetch(url);\n    if (!res.ok) throw new Error(`HTTP ${res.status}`);\n    const data = await res.json();\n    state.count = data.items?.length ?? 0;\n  } catch (err) {\n    state.errors.push(err.message);\n  }\n  updateUI(state);\n}"
+    },
+    Hard: {
+      Short:
+        "class LRUCache {\n  constructor(cap = 3) { this.cap = cap; this.map = new Map(); }\n  get(k) {\n    if (!this.map.has(k)) return -1;\n    const v = this.map.get(k);\n    this.map.delete(k); this.map.set(k, v);\n    return v;\n  }\n}",
+      Medium:
+        "# Backpropagation step for a single linear layer\nimport numpy as np\n\ndef linear_backward(dZ, cache):\n    A_prev, W, b = cache\n    m = A_prev.shape[1]\n    dW = (1.0 / m) * np.dot(dZ, A_prev.T)\n    db = (1.0 / m) * np.sum(dZ, axis=1, keepdims=True)\n    dA_prev = np.dot(W.T, dZ)\n    assert dW.shape == W.shape and db.shape == b.shape\n    return dA_prev, dW, db",
+      Long:
+        "// Dijkstra shortest path using a min-heap priority check\nfunction shortestPath(graph, start) {\n  const dist = Object.fromEntries(Object.keys(graph).map(k => [k, Infinity]));\n  const visited = new Set();\n  dist[start] = 0;\n\n  while (visited.size < Object.keys(graph).length) {\n    let u = null;\n    for (const node of Object.keys(graph)) {\n      if (!visited.has(node) && (u === null || dist[node] < dist[u])) u = node;\n    }\n    if (u === null || dist[u] === Infinity) break;\n    visited.add(u);\n\n    for (const [v, weight] of graph[u]) {\n      const alt = dist[u] + weight;\n      if (alt < dist[v]) dist[v] = alt;\n    }\n  }\n  return dist;\n}"
+    }
   }
 };
 
@@ -128,31 +178,15 @@ let longestStreak = 0;
 let sessionMistakes = {};
 
 /**
- * Adjust passage length (Short, Medium, Long) for standard categories.
- */
-function applyPassageLength(text, lengthMode) {
-  const words = text.split(" ");
-  if (lengthMode === "Short") {
-    return words.slice(0, Math.min(12, words.length)).join(" ");
-  }
-  if (lengthMode === "Long") {
-    // Repeat with a space if needed so Long mode gives a fuller practice run
-    return words.length < 28 ? `${text} ${text}` : text;
-  }
-  return text;
-}
-
-/**
- * Pick one passage at random from the active category and difficulty.
+ * Pick the passage matching the active category, difficulty, and length.
  */
 function pickRandomPassage() {
   if (currentCategory === "Custom Text") {
     return customPassageText;
   }
   const categoryGroup = PASSAGE_BANK[currentCategory] || PASSAGE_BANK.Paragraph;
-  const list = categoryGroup[selectedDifficulty] || categoryGroup.Medium;
-  const index = Math.floor(Math.random() * list.length);
-  return applyPassageLength(list[index], selectedLength);
+  const difficultyGroup = categoryGroup[selectedDifficulty] || categoryGroup.Medium;
+  return difficultyGroup[selectedLength] || difficultyGroup.Medium;
 }
 
 /**
