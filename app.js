@@ -14,6 +14,9 @@ const PASSAGES = [
 const passageDisplay = document.getElementById("passage-display");
 const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
+const liveWpmEl = document.getElementById("live-wpm");
+const liveAccuracyEl = document.getElementById("live-accuracy");
+const liveStreakEl = document.getElementById("live-streak");
 const resultsSection = document.getElementById("results-section");
 const resultWpm = document.getElementById("result-wpm");
 const resultAccuracy = document.getElementById("result-accuracy");
@@ -26,6 +29,13 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 // App state
 let currentPassage = "";
 let startTime = null;
+let liveTimerId = null;
+let previousTypedLength = 0;
+let totalKeystrokes = 0;
+let correctKeystrokes = 0;
+let currentStreak = 0;
+let longestStreak = 0;
+let sessionMistakes = {};
 
 /**
  * Pick one passage at random from PASSAGES.
@@ -52,57 +62,49 @@ function renderPassage(text) {
 }
 
 /**
- * Calculate Words Per Minute (standard: 5 characters = 1 word).
+ * Calculate Net Words Per Minute using correct characters (5 chars = 1 word).
  */
-function calculateWPM(charCount, elapsedMs) {
-  if (elapsedMs <= 0 || charCount <= 0) return 0;
+function calculateWPM(correctCharCount, elapsedMs) {
+  if (elapsedMs <= 0 || correctCharCount <= 0) return 0;
   const minutes = elapsedMs / 60000;
-  return Math.round((charCount / 5) / minutes);
+  return Math.round((correctCharCount / 5) / minutes);
 }
 
 /**
  * Calculate accuracy percentage (0 to 100).
+ * Returns 100 before any keystroke has been typed.
  */
 function calculateAccuracy(correctCount, totalTyped) {
-  if (totalTyped <= 0) return 0;
+  if (totalTyped <= 0) return 100;
   return Math.round((correctCount / totalTyped) * 100);
 }
 
 /**
- * Find the longest run of consecutive correct characters.
+ * Update the live speed, accuracy, and streak display while typing.
  */
-function calculateLongestStreak(passage, typed) {
-  let currentStreak = 0;
-  let longestStreak = 0;
-  const length = Math.min(passage.length, typed.length);
+function updateLiveStats(correctCount) {
+  const elapsedMs = startTime ? Date.now() - startTime : 0;
+  // Clamp to at least 1000ms while typing so WPM doesn't spike wildly on the first letter
+  const liveWpm = elapsedMs > 0 ? calculateWPM(correctCount, Math.max(elapsedMs, 1000)) : 0;
+  const liveAccuracy = calculateAccuracy(correctKeystrokes, totalKeystrokes);
 
-  for (let i = 0; i < length; i++) {
-    if (typed[i] === passage[i]) {
-      currentStreak++;
-      if (currentStreak > longestStreak) {
-        longestStreak = currentStreak;
-      }
-    } else {
-      currentStreak = 0;
-    }
-  }
-  return longestStreak;
+  liveWpmEl.textContent = `${liveWpm} WPM`;
+  liveAccuracyEl.textContent = `${liveAccuracy}%`;
+  liveStreakEl.textContent = `${currentStreak}`;
 }
 
 /**
- * Count how many times each expected character was mistyped.
+ * Count currently correct characters in the passage.
  */
-function collectMistakes(passage, typed) {
-  const mistakes = {};
-  const length = Math.min(passage.length, typed.length);
-
-  for (let i = 0; i < length; i++) {
-    if (typed[i] !== passage[i]) {
-      const expected = passage[i] === " " ? "Space" : passage[i].toLowerCase();
-      mistakes[expected] = (mistakes[expected] || 0) + 1;
+function countCurrentCorrect(typed) {
+  let count = 0;
+  const limit = Math.min(typed.length, currentPassage.length);
+  for (let i = 0; i < limit; i++) {
+    if (typed[i] === currentPassage[i]) {
+      count++;
     }
   }
-  return mistakes;
+  return count;
 }
 
 /**
@@ -249,16 +251,54 @@ function clearHistory() {
 }
 
 /**
+ * Track keystroke accuracy, streak, and per-letter mistakes as new characters are typed.
+ * Using keystrokes ensures mistakes still count even if corrected with Backspace.
+ */
+function recordNewKeystrokes(typed) {
+  if (typed.length <= previousTypedLength) {
+    previousTypedLength = typed.length;
+    return;
+  }
+
+  const limit = Math.min(typed.length, currentPassage.length);
+  for (let i = previousTypedLength; i < limit; i++) {
+    totalKeystrokes++;
+    if (typed[i] === currentPassage[i]) {
+      correctKeystrokes++;
+      currentStreak++;
+      if (currentStreak > longestStreak) {
+        longestStreak = currentStreak;
+      }
+    } else {
+      currentStreak = 0;
+      const expected = currentPassage[i] === " " ? "Space" : currentPassage[i].toLowerCase();
+      sessionMistakes[expected] = (sessionMistakes[expected] || 0) + 1;
+    }
+  }
+  previousTypedLength = typed.length;
+}
+
+/**
  * Compare what the user typed so far against the passage
  * and update each character's class (correct, wrong, current).
  */
 function handleTypingInput() {
+  // Prevent typing past the passage length
+  if (typingInput.value.length > currentPassage.length) {
+    typingInput.value = typingInput.value.slice(0, currentPassage.length);
+  }
+
   const typed = typingInput.value;
 
-  // Start the timer on the very first character typed
+  // Start the timer and live WPM updater on the very first character typed
   if (startTime === null && typed.length > 0) {
     startTime = Date.now();
+    liveTimerId = setInterval(() => {
+      updateLiveStats(countCurrentCorrect(typingInput.value));
+    }, 500);
   }
+
+  recordNewKeystrokes(typed);
 
   const spans = passageDisplay.querySelectorAll("span");
   let correctCount = 0;
@@ -279,25 +319,35 @@ function handleTypingInput() {
     }
   }
 
+  updateLiveStats(correctCount);
+
   // Finish the attempt once the user reaches the end of the passage
   if (typed.length >= currentPassage.length) {
-    finishAttempt(typed, correctCount);
+    finishAttempt(correctCount);
   }
 }
 
 /**
  * Compute final metrics, save the attempt, and update the UI.
  */
-function finishAttempt(typed, correctCount) {
+function finishAttempt(correctCount) {
+  if (liveTimerId !== null) {
+    clearInterval(liveTimerId);
+    liveTimerId = null;
+  }
+
   const elapsedMs = Date.now() - (startTime || Date.now());
-  const wpm = calculateWPM(currentPassage.length, elapsedMs);
-  const accuracy = calculateAccuracy(correctCount, currentPassage.length);
-  const streak = calculateLongestStreak(currentPassage, typed);
-  const mistakes = collectMistakes(currentPassage, typed);
+  const wpm = calculateWPM(correctCount, elapsedMs);
+  const accuracy = calculateAccuracy(correctKeystrokes, totalKeystrokes);
+
+  // Sync live display with final values
+  liveWpmEl.textContent = `${wpm} WPM`;
+  liveAccuracyEl.textContent = `${accuracy}%`;
+  liveStreakEl.textContent = `${currentStreak}`;
 
   resultWpm.textContent = `${wpm} WPM`;
   resultAccuracy.textContent = `${accuracy}%`;
-  resultStreak.textContent = `${streak}`;
+  resultStreak.textContent = `${longestStreak}`;
   resultsSection.classList.remove("hidden");
 
   typingInput.disabled = true;
@@ -306,8 +356,8 @@ function finishAttempt(typed, correctCount) {
     date: new Date().toISOString(),
     wpm,
     accuracy,
-    streak,
-    mistakes
+    streak: longestStreak,
+    mistakes: sessionMistakes
   });
   refreshAnalytics();
 }
@@ -316,9 +366,22 @@ function finishAttempt(typed, correctCount) {
  * Reset the practice area with a new random passage.
  */
 function resetPractice() {
+  if (liveTimerId !== null) {
+    clearInterval(liveTimerId);
+    liveTimerId = null;
+  }
+
   currentPassage = pickRandomPassage();
   startTime = null;
+  previousTypedLength = 0;
+  totalKeystrokes = 0;
+  correctKeystrokes = 0;
+  currentStreak = 0;
+  longestStreak = 0;
+  sessionMistakes = {};
+
   renderPassage(currentPassage);
+  updateLiveStats(0);
   resultsSection.classList.add("hidden");
   typingInput.value = "";
   typingInput.disabled = false;

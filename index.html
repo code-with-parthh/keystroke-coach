@@ -15,6 +15,20 @@
 
     <!-- Practice Area -->
     <section class="card typing-section" aria-label="Typing practice">
+      <div class="live-stats" aria-label="Live typing stats">
+        <div class="live-stat">
+          <span class="live-stat-label">Speed</span>
+          <span id="live-wpm" class="live-stat-value">0 WPM</span>
+        </div>
+        <div class="live-stat">
+          <span class="live-stat-label">Accuracy</span>
+          <span id="live-accuracy" class="live-stat-value">100%</span>
+        </div>
+        <div class="live-stat">
+          <span class="live-stat-label">Streak</span>
+          <span id="live-streak" class="live-stat-value">0</span>
+        </div>
+      </div>
       <div id="passage-display" class="passage" aria-live="polite"></div>
       <textarea
         id="typing-input"
