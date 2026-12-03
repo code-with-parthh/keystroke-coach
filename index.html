@@ -23,6 +23,35 @@
       <button class="tab-btn" type="button" data-category="Custom Text">Custom Text</button>
     </nav>
 
+    <!-- Pre-start Settings -->
+    <section class="card settings-bar" aria-label="Practice settings">
+      <div class="setting-group">
+        <label for="difficulty-select">Difficulty</label>
+        <select id="difficulty-select" class="setting-select">
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="duration-select">Duration</label>
+        <select id="duration-select" class="setting-select">
+          <option value="30">30s</option>
+          <option value="60">60s</option>
+          <option value="120">120s</option>
+          <option value="0" selected>Unlimited</option>
+        </select>
+      </div>
+      <div class="setting-group" id="length-setting-group">
+        <label for="length-select">Length</label>
+        <select id="length-select" class="setting-select">
+          <option value="Short">Short</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Long">Long</option>
+        </select>
+      </div>
+    </section>
+
     <!-- Practice Area -->
     <section class="card typing-section" aria-label="Typing practice">
       <div class="live-stats" aria-label="Live typing stats">

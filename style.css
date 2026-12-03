@@ -126,6 +126,43 @@ body {
   border-color: var(--primary);
 }
 
+/* Pre-start settings bar */
+.settings-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  padding: 0.95rem 1.25rem;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.setting-group label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.setting-select {
+  background: rgba(8, 9, 15, 0.7);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.setting-select:focus {
+  border-color: var(--accent);
+}
+
 /* Live stats bar */
 .live-stats {
   display: grid;
@@ -439,7 +476,8 @@ body {
     padding: 0.85rem;
   }
 
-  .analytics-grid {
+  .analytics-grid,
+  .settings-bar {
     grid-template-columns: 1fr;
   }
 

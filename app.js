@@ -3,32 +3,72 @@
 
 const STORAGE_KEY = "typing_coach_history";
 
-// Local sample passages organized by category
+// Local sample passages organized by category and difficulty
 const PASSAGE_BANK = {
-  Paragraph: [
-    "Practice makes progress. Keep your eyes on the screen and let your fingers find each key with a steady rhythm.",
-    "Small daily habits build lasting skills. Focus on accuracy first, and typing speed will naturally follow over time.",
-    "Consistent effort turns awkward motions into effortless muscle memory. Slow down whenever errors start to appear."
-  ],
-  Poetry: [
-    "Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood.",
-    "Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all.",
-    "I wandered lonely as a cloud that floats on high o'er vales and hills, when all at once I saw a crowd of golden daffodils."
-  ],
-  Story: [
-    "The lighthouse keeper climbed the spiral stairs as thunder rolled across the bay, carrying a brass lantern in his hand.",
-    "Maya opened the dusty attic trunk and found a folded map inked in silver, pointing toward an island no chart had named.",
-    "Every morning at six, the baker unlocked the wooden door, letting the warm scent of fresh sourdough drift down the street."
-  ],
-  Technical: [
-    "Clean code is easy to read and simple to maintain. Write small functions, name them clearly, and test your work.",
-    "A pure function always returns the same output for the same input and avoids mutating shared application state.",
-    "When debugging network requests, inspect status codes, headers, and response payloads before changing client logic."
-  ]
+  Paragraph: {
+    Easy: [
+      "Practice makes progress. Keep your eyes on the screen and let your fingers find each key with a steady rhythm.",
+      "Small daily habits build lasting skills. Focus on accuracy first, and typing speed will naturally follow over time."
+    ],
+    Medium: [
+      "Consistent effort turns awkward motions into effortless muscle memory. Slow down whenever errors start to appear, then build pace gradually.",
+      "Good posture and relaxed wrists help you type longer without strain. Keep both hands balanced near the home row."
+    ],
+    Hard: [
+      "Precision under pressure separates seasoned typists from hurried amateurs: rhythmic cadence, minimal backtracking, and deliberate finger placement yield remarkable velocity.",
+      "Deliberate practice requires honest feedback; tracking recurring keystroke slips exposes subtle habits that otherwise persist unnoticed."
+    ]
+  },
+  Poetry: {
+    Easy: [
+      "Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood.",
+      "Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all."
+    ],
+    Medium: [
+      "I wandered lonely as a cloud that floats on high o'er vales and hills, when all at once I saw a crowd of golden daffodils.",
+      "The woods are lovely, dark and deep, but I have promises to keep, and miles to go before I sleep."
+    ],
+    Hard: [
+      "Do not go gentle into that good night; old age should burn and rave at close of day; rage, rage against the dying of the light.",
+      "Because I could not stop for Death, He kindly stopped for me; the carriage held but just ourselves and Immortality."
+    ]
+  },
+  Story: {
+    Easy: [
+      "The lighthouse keeper climbed the spiral stairs as thunder rolled across the bay, carrying a brass lantern in his hand.",
+      "Every morning at six, the baker unlocked the wooden door, letting the warm scent of fresh sourdough drift down the street."
+    ],
+    Medium: [
+      "Maya opened the dusty attic trunk and found a folded map inked in silver, pointing toward an island no modern chart had ever named.",
+      "When the train pulled into the quiet mountain station, snow was already dusting the iron roof and the empty wooden benches."
+    ],
+    Hard: [
+      "Beneath the observatory dome, gears whirred in measured synchronization while the astronomer logged celestial coordinates into her leather-bound ledger.",
+      "Across the rain-slicked cobblestones, the courier darted between shuttered market stalls, clutching a wax-sealed dispatch against his coat."
+    ]
+  },
+  Technical: {
+    Easy: [
+      "Clean code is easy to read and simple to maintain. Write small functions, name them clearly, and test your work.",
+      "Save your changes often and write short commit messages that explain why a change was made."
+    ],
+    Medium: [
+      "A pure function always returns the same output for the same input and avoids mutating shared application state.",
+      "When debugging network requests, inspect status codes, headers, and response payloads before changing client logic."
+    ],
+    Hard: [
+      "Asynchronous pipelines require careful error propagation, idempotent retries, and bounded concurrency to prevent cascading timeouts under heavy load.",
+      "Wrapping localStorage reads inside try/catch blocks prevents malformed JSON payloads from crashing client-side initialization."
+    ]
+  }
 };
 
 // DOM elements
 const categoryButtons = document.querySelectorAll(".tab-btn");
+const difficultySelect = document.getElementById("difficulty-select");
+const durationSelect = document.getElementById("duration-select");
+const lengthSelect = document.getElementById("length-select");
+const lengthSettingGroup = document.getElementById("length-setting-group");
 const passageDisplay = document.getElementById("passage-display");
 const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
@@ -46,10 +86,14 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 
 // App state
 let currentCategory = "Paragraph";
+let selectedDifficulty = "Medium";
+let selectedDuration = 0; // seconds (0 = Unlimited)
+let selectedLength = "Medium";
 let customPassageText = "Paste your own text in Custom Text mode to practice anything you want.";
 let currentPassage = "";
 let startTime = null;
 let liveTimerId = null;
+let isFinished = false;
 let previousTypedLength = 0;
 let totalKeystrokes = 0;
 let correctKeystrokes = 0;
@@ -58,15 +102,31 @@ let longestStreak = 0;
 let sessionMistakes = {};
 
 /**
- * Pick one passage at random from the active category.
+ * Adjust passage length (Short, Medium, Long) for standard categories.
+ */
+function applyPassageLength(text, lengthMode) {
+  const words = text.split(" ");
+  if (lengthMode === "Short") {
+    return words.slice(0, Math.min(12, words.length)).join(" ");
+  }
+  if (lengthMode === "Long") {
+    // Repeat with a space if needed so Long mode gives a fuller practice run
+    return words.length < 28 ? `${text} ${text}` : text;
+  }
+  return text;
+}
+
+/**
+ * Pick one passage at random from the active category and difficulty.
  */
 function pickRandomPassage() {
   if (currentCategory === "Custom Text") {
     return customPassageText;
   }
-  const list = PASSAGE_BANK[currentCategory] || PASSAGE_BANK.Paragraph;
+  const categoryGroup = PASSAGE_BANK[currentCategory] || PASSAGE_BANK.Paragraph;
+  const list = categoryGroup[selectedDifficulty] || categoryGroup.Medium;
   const index = Math.floor(Math.random() * list.length);
-  return list[index];
+  return applyPassageLength(list[index], selectedLength);
 }
 
 /**
@@ -77,6 +137,7 @@ function selectCategory(category) {
   categoryButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.category === category);
   });
+  lengthSettingGroup.classList.toggle("hidden", category === "Custom Text");
   resetPractice();
 }
 
@@ -329,8 +390,17 @@ function handleTypingInput() {
   if (startTime === null && typed.length > 0) {
     startTime = Date.now();
     liveTimerId = setInterval(() => {
-      updateLiveStats(countCurrentCorrect(typingInput.value));
-    }, 500);
+      const currentCorrect = countCurrentCorrect(typingInput.value);
+      updateLiveStats(currentCorrect);
+
+      // Auto-finish if a timed duration was selected and time is up
+      if (selectedDuration > 0 && !isFinished) {
+        const elapsedSec = (Date.now() - startTime) / 1000;
+        if (elapsedSec >= selectedDuration) {
+          finishAttempt(currentCorrect);
+        }
+      }
+    }, 250);
   }
 
   recordNewKeystrokes(typed);
@@ -366,6 +436,9 @@ function handleTypingInput() {
  * Compute final metrics, save the attempt, and update the UI.
  */
 function finishAttempt(correctCount) {
+  if (isFinished) return;
+  isFinished = true;
+
   if (liveTimerId !== null) {
     clearInterval(liveTimerId);
     liveTimerId = null;
@@ -408,6 +481,7 @@ function resetPractice() {
 
   currentPassage = pickRandomPassage();
   startTime = null;
+  isFinished = false;
   previousTypedLength = 0;
   totalKeystrokes = 0;
   correctKeystrokes = 0;
@@ -426,6 +500,18 @@ function resetPractice() {
 // Event listeners
 categoryButtons.forEach((btn) => {
   btn.addEventListener("click", () => selectCategory(btn.dataset.category));
+});
+difficultySelect.addEventListener("change", (e) => {
+  selectedDifficulty = e.target.value;
+  resetPractice();
+});
+durationSelect.addEventListener("change", (e) => {
+  selectedDuration = Number(e.target.value);
+  resetPractice();
+});
+lengthSelect.addEventListener("change", (e) => {
+  selectedLength = e.target.value;
+  resetPractice();
 });
 typingInput.addEventListener("input", handleTypingInput);
 tryAgainBtn.addEventListener("click", resetPractice);
