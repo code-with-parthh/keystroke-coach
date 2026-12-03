@@ -23,6 +23,275 @@ body {
   padding: 1.5rem 1rem;
 }
 
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
 .hidden {
   display: none;
+}
+
+/* Passage display: large, calm, and readable (at least 20px) */
+.passage {
+  font-size: 1.35rem;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  user-select: none;
+  word-wrap: break-word;
+}
+
+.passage span.correct {
+  color: var(--correct);
+}
+
+.passage span.wrong {
+  color: var(--wrong);
+  background-color: rgba(255, 92, 122, 0.14);
+  border-radius: 3px;
+}
+
+.passage span.current {
+  color: var(--text);
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Typing input box */
+.typing-input {
+  width: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.typing-input:focus {
+  border-color: var(--accent);
+}
+
+.typing-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.btn-danger {
+  background-color: transparent;
+  color: var(--wrong);
+  border: 1px solid rgba(255, 92, 122, 0.4);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.btn-danger:hover {
+  background-color: rgba(255, 92, 122, 0.12);
+}
+
+/* Results summary */
+.results-section h2,
+.section-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.metric {
+  background-color: var(--bg);
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metric-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Analytics grid */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.mistake-list,
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mistake-item,
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg);
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.mistake-key {
+  font-weight: 700;
+  color: var(--wrong);
+  font-family: monospace;
+  font-size: 1rem;
+}
+
+.mistake-count {
+  color: var(--muted);
+}
+
+/* WPM bar chart */
+.wpm-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  height: 120px;
+  padding-top: 1.25rem;
+}
+
+.wpm-bar-wrapper {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.wpm-bar {
+  width: 100%;
+  max-width: 28px;
+  background-color: var(--accent);
+  border-radius: 4px 4px 0 0;
+  min-height: 6px;
+}
+
+.wpm-bar-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.history-date {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.history-stats {
+  font-weight: 600;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Responsive layout for 375px mobile screens */
+@media (max-width: 640px) {
+  body {
+    padding: 1rem 0.75rem;
+  }
+
+  .passage {
+    font-size: 1.25rem; /* 20px minimum */
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
 }
