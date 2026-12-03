@@ -86,6 +86,7 @@ const resultsSection = document.getElementById("results-section");
 const resultWpm = document.getElementById("result-wpm");
 const resultAccuracy = document.getElementById("result-accuracy");
 const resultStreak = document.getElementById("result-streak");
+const resultComparison = document.getElementById("result-comparison");
 const mistakeList = document.getElementById("mistake-list");
 const wpmChart = document.getElementById("wpm-chart");
 const historyList = document.getElementById("history-list");
@@ -699,6 +700,29 @@ function handleTypingInput() {
 }
 
 /**
+ * Compare the latest attempt against the previous attempt and render delta badges.
+ */
+function renderComparison(currentWpm, currentAcc, previousAttempt) {
+  if (!previousAttempt) {
+    resultComparison.innerHTML = '<span class="delta-badge delta-neutral">First recorded attempt</span>';
+    return;
+  }
+
+  const wpmDiff = currentWpm - (previousAttempt.wpm || 0);
+  const accDiff = currentAcc - (previousAttempt.accuracy || 0);
+
+  const formatBadge = (diff, unit, label) => {
+    const cls = diff > 0 ? "delta-up" : diff < 0 ? "delta-down" : "delta-neutral";
+    const sign = diff > 0 ? "+" : "";
+    return `<span class="delta-badge ${cls}">${sign}${diff}${unit} ${label}</span>`;
+  };
+
+  resultComparison.innerHTML =
+    formatBadge(wpmDiff, " WPM", "vs prev") +
+    formatBadge(accDiff, "%", "Acc vs prev");
+}
+
+/**
  * Compute final metrics, save the attempt, and update the UI.
  */
 function finishAttempt(correctCount, incorrectCount = 0) {
@@ -730,6 +754,9 @@ function finishAttempt(correctCount, incorrectCount = 0) {
 
   const durationSec = Math.max(1, Math.round(elapsedMs / 1000));
   const incorrectKeystrokes = Math.max(0, totalKeystrokes - correctKeystrokes);
+
+  const previousAttempt = loadHistory()[0] || null;
+  renderComparison(wpm, accuracy, previousAttempt);
 
   saveAttempt({
     date: new Date().toISOString(),
