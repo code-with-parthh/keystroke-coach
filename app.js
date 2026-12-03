@@ -99,6 +99,14 @@ const statAvgAcc = document.getElementById("stat-avg-acc");
 const statSessions = document.getElementById("stat-sessions");
 const statChars = document.getElementById("stat-chars");
 const statBestStreak = document.getElementById("stat-best-streak");
+const wpmLineCanvas = document.getElementById("wpm-line-chart");
+const accuracyLineCanvas = document.getElementById("accuracy-line-chart");
+const consistencyCanvas = document.getElementById("consistency-chart");
+
+// Chart.js instances (destroyed before re-rendering)
+let wpmChartInstance = null;
+let accuracyChartInstance = null;
+let consistencyChartInstance = null;
 
 // App state
 let currentCategory = "Paragraph";
@@ -458,11 +466,134 @@ function renderHistory(history) {
 /**
  * Refresh all analytics and history panels from localStorage.
  */
+/**
+ * Create or update a Chart.js line chart with dark glassmorphism styling.
+ */
+function createLineChart(canvas, existingChart, labels, datasets, yLabel) {
+  if (existingChart) {
+    existingChart.destroy();
+  }
+  if (typeof Chart === "undefined" || !canvas) return null;
+
+  return new Chart(canvas, {
+    type: "line",
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 450 },
+      plugins: {
+        legend: {
+          labels: { color: "#94A3B8", boxWidth: 12 }
+        },
+        tooltip: {
+          backgroundColor: "rgba(17, 19, 29, 0.92)",
+          titleColor: "#F8FAFC",
+          bodyColor: "#F8FAFC",
+          borderColor: "rgba(139, 92, 246, 0.45)",
+          borderWidth: 1
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#94A3B8" },
+          grid: { color: "rgba(248, 250, 252, 0.06)" }
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: yLabel, color: "#94A3B8" },
+          ticks: { color: "#94A3B8" },
+          grid: { color: "rgba(248, 250, 252, 0.06)" }
+        }
+      }
+    }
+  });
+}
+
+/**
+ * Render WPM over time, Accuracy over time, and Consistency charts from saved attempts.
+ */
+function renderProgressCharts(history) {
+  const ordered = history.slice(0, 15).reverse();
+  const labels = ordered.map((_, idx) => `#${idx + 1}`);
+  const wpmData = ordered.map((item) => item.wpm || 0);
+  const accData = ordered.map((item) => item.accuracy || 0);
+
+  // Consistency: how close each attempt's WPM is to the average WPM (0-100%)
+  const avgWpm = wpmData.length
+    ? wpmData.reduce((sum, val) => sum + val, 0) / wpmData.length
+    : 0;
+  const consistencyData = wpmData.map((wpm) => {
+    if (avgWpm === 0) return 100;
+    const diffRatio = Math.abs(wpm - avgWpm) / avgWpm;
+    return Math.max(0, Math.round((1 - diffRatio) * 100));
+  });
+
+  wpmChartInstance = createLineChart(
+    wpmLineCanvas,
+    wpmChartInstance,
+    labels,
+    [
+      {
+        label: "WPM",
+        data: wpmData,
+        borderColor: "#8B5CF6",
+        backgroundColor: "rgba(139, 92, 246, 0.16)",
+        fill: true,
+        tension: 0.3
+      }
+    ],
+    "WPM"
+  );
+
+  accuracyChartInstance = createLineChart(
+    accuracyLineCanvas,
+    accuracyChartInstance,
+    labels,
+    [
+      {
+        label: "Accuracy %",
+        data: accData,
+        borderColor: "#22D3EE",
+        backgroundColor: "rgba(34, 211, 238, 0.14)",
+        fill: true,
+        tension: 0.3
+      }
+    ],
+    "%"
+  );
+
+  consistencyChartInstance = createLineChart(
+    consistencyCanvas,
+    consistencyChartInstance,
+    labels,
+    [
+      {
+        label: "Consistency %",
+        data: consistencyData,
+        borderColor: "#22D3EE",
+        backgroundColor: "rgba(34, 211, 238, 0.1)",
+        fill: true,
+        tension: 0.3
+      },
+      {
+        label: "WPM",
+        data: wpmData,
+        borderColor: "#8B5CF6",
+        backgroundColor: "transparent",
+        tension: 0.3
+      }
+    ],
+    "Score"
+  );
+}
+
 function refreshAnalytics() {
   const history = loadHistory();
   renderSummaryStats(history);
   renderTopMistakes(history);
   renderWpmChart(history);
+  renderProgressCharts(history);
   renderHistory(history);
 }
 

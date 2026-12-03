@@ -492,7 +492,22 @@ body {
   background: rgba(34, 211, 238, 0.08);
 }
 
-/* Modal for inspecting an attempt */
+/* Chart.js responsive containers */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.chart-full {
+  grid-column: 1 / -1;
+}
+
+.chart-box {
+  position: relative;
+  height: 220px;
+  width: 100%;
+}
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -576,7 +591,8 @@ body {
   }
 
   .analytics-grid,
-  .settings-bar {
+  .settings-bar,
+  .charts-grid {
     grid-template-columns: 1fr;
   }
 

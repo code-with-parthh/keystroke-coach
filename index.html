@@ -182,6 +182,36 @@
       </div>
     </section>
 
+    <!-- Chart.js Progress Charts -->
+    <section class="charts-grid" aria-label="Performance charts">
+      <div class="card">
+        <div class="section-header">
+          <h2>WPM Over Time</h2>
+        </div>
+        <div class="chart-box">
+          <canvas id="wpm-line-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Accuracy Over Time</h2>
+        </div>
+        <div class="chart-box">
+          <canvas id="accuracy-line-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-full">
+        <div class="section-header">
+          <h2>Consistency Across Attempts</h2>
+        </div>
+        <div class="chart-box">
+          <canvas id="consistency-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
     <section class="card history-section" aria-label="Attempt history">
       <div class="section-header">
         <h2>History</h2>
@@ -204,6 +234,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
