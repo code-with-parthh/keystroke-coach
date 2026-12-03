@@ -56,15 +56,24 @@
     <section id="custom-text-panel" class="card custom-text-panel hidden" aria-label="Custom practice text">
       <div class="section-header">
         <h2>Paste Your Own Text</h2>
-        <button id="use-custom-text-btn" class="btn btn-primary" type="button">Use Custom Text</button>
+        <span id="custom-word-count" class="muted-text">0 words</span>
       </div>
+      <input
+        id="custom-title-input"
+        class="typing-input custom-title-input"
+        type="text"
+        placeholder="Optional title (e.g. Biology Notes)"
+      />
       <textarea
         id="custom-text-input"
         class="typing-input"
         rows="3"
         placeholder="Paste or type any paragraph here to practice..."
       ></textarea>
-      <p id="custom-text-hint" class="muted-text"></p>
+      <div class="actions">
+        <p id="custom-text-hint" class="muted-text"></p>
+        <button id="use-custom-text-btn" class="btn btn-primary" type="button">Use Custom Text</button>
+      </div>
     </section>
 
     <!-- Practice Area -->

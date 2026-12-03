@@ -120,7 +120,9 @@ const durationSelect = document.getElementById("duration-select");
 const lengthSelect = document.getElementById("length-select");
 const lengthSettingGroup = document.getElementById("length-setting-group");
 const customTextPanel = document.getElementById("custom-text-panel");
+const customTitleInput = document.getElementById("custom-title-input");
 const customTextInput = document.getElementById("custom-text-input");
+const customWordCount = document.getElementById("custom-word-count");
 const useCustomTextBtn = document.getElementById("use-custom-text-btn");
 const customTextHint = document.getElementById("custom-text-hint");
 const passageDisplay = document.getElementById("passage-display");
@@ -166,6 +168,7 @@ let selectedDifficulty = "Medium";
 let selectedDuration = 0; // seconds (0 = Unlimited)
 let selectedLength = "Medium";
 let customPassageText = "Paste your own text in Custom Text mode to practice anything you want.";
+let customPassageTitle = "";
 let currentPassage = "";
 let startTime = null;
 let liveTimerId = null;
@@ -204,15 +207,27 @@ function selectCategory(category) {
 }
 
 /**
+ * Update the live word count in Custom Text mode.
+ */
+function updateCustomWordCount() {
+  const words = customTextInput.value.trim().split(/\s+/).filter(Boolean);
+  const count = words.length;
+  customWordCount.textContent = `${count} ${count === 1 ? "word" : "words"}`;
+}
+
+/**
  * Load user-pasted text into Custom Text mode and start practicing it.
  */
 function applyCustomText() {
-  const cleaned = customTextInput.value.replace(/\s+/g, " ").trim();
+  const cleaned = customTextInput.value.replace(/\r\n/g, "\n").trim();
   if (!cleaned) {
     customTextHint.textContent = "Please paste or type at least a few words first.";
     return;
   }
-  customTextHint.textContent = "Custom passage loaded!";
+  customPassageTitle = customTitleInput.value.trim();
+  customTextHint.textContent = customPassageTitle
+    ? `Loaded "${customPassageTitle}"!`
+    : "Custom passage loaded!";
   customPassageText = cleaned;
   resetPractice();
 }
@@ -827,9 +842,14 @@ function finishAttempt(correctCount, incorrectCount = 0) {
   const previousAttempt = loadHistory()[0] || null;
   renderComparison(wpm, accuracy, previousAttempt);
 
+  const categoryLabel =
+    currentCategory === "Custom Text" && customPassageTitle
+      ? `Custom: ${customPassageTitle}`
+      : currentCategory;
+
   saveAttempt({
     date: new Date().toISOString(),
-    category: currentCategory,
+    category: categoryLabel,
     wpm,
     accuracy,
     correctCount,
@@ -884,6 +904,7 @@ lengthSelect.addEventListener("change", (e) => {
   selectedLength = e.target.value;
   resetPractice();
 });
+customTextInput.addEventListener("input", updateCustomWordCount);
 useCustomTextBtn.addEventListener("click", applyCustomText);
 typingInput.addEventListener("input", handleTypingInput);
 tryAgainBtn.addEventListener("click", resetPractice);
