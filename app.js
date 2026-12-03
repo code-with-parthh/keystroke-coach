@@ -3,14 +3,32 @@
 
 const STORAGE_KEY = "typing_coach_history";
 
-// 3 short practice passages
-const PASSAGES = [
-  "Practice makes progress. Keep your eyes on the screen and let your fingers find each key with a steady rhythm.",
-  "Small daily habits build lasting skills. Focus on accuracy first, and typing speed will naturally follow over time.",
-  "Clean code is easy to read and simple to maintain. Write small functions, name them clearly, and test your work."
-];
+// Local sample passages organized by category
+const PASSAGE_BANK = {
+  Paragraph: [
+    "Practice makes progress. Keep your eyes on the screen and let your fingers find each key with a steady rhythm.",
+    "Small daily habits build lasting skills. Focus on accuracy first, and typing speed will naturally follow over time.",
+    "Consistent effort turns awkward motions into effortless muscle memory. Slow down whenever errors start to appear."
+  ],
+  Poetry: [
+    "Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood.",
+    "Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all.",
+    "I wandered lonely as a cloud that floats on high o'er vales and hills, when all at once I saw a crowd of golden daffodils."
+  ],
+  Story: [
+    "The lighthouse keeper climbed the spiral stairs as thunder rolled across the bay, carrying a brass lantern in his hand.",
+    "Maya opened the dusty attic trunk and found a folded map inked in silver, pointing toward an island no chart had named.",
+    "Every morning at six, the baker unlocked the wooden door, letting the warm scent of fresh sourdough drift down the street."
+  ],
+  Technical: [
+    "Clean code is easy to read and simple to maintain. Write small functions, name them clearly, and test your work.",
+    "A pure function always returns the same output for the same input and avoids mutating shared application state.",
+    "When debugging network requests, inspect status codes, headers, and response payloads before changing client logic."
+  ]
+};
 
 // DOM elements
+const categoryButtons = document.querySelectorAll(".tab-btn");
 const passageDisplay = document.getElementById("passage-display");
 const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
@@ -27,6 +45,8 @@ const historyList = document.getElementById("history-list");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
 
 // App state
+let currentCategory = "Paragraph";
+let customPassageText = "Paste your own text in Custom Text mode to practice anything you want.";
 let currentPassage = "";
 let startTime = null;
 let liveTimerId = null;
@@ -38,11 +58,26 @@ let longestStreak = 0;
 let sessionMistakes = {};
 
 /**
- * Pick one passage at random from PASSAGES.
+ * Pick one passage at random from the active category.
  */
 function pickRandomPassage() {
-  const index = Math.floor(Math.random() * PASSAGES.length);
-  return PASSAGES[index];
+  if (currentCategory === "Custom Text") {
+    return customPassageText;
+  }
+  const list = PASSAGE_BANK[currentCategory] || PASSAGE_BANK.Paragraph;
+  const index = Math.floor(Math.random() * list.length);
+  return list[index];
+}
+
+/**
+ * Switch the active practice category and load a matching passage.
+ */
+function selectCategory(category) {
+  currentCategory = category;
+  categoryButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.category === category);
+  });
+  resetPractice();
 }
 
 /**
@@ -389,6 +424,9 @@ function resetPractice() {
 }
 
 // Event listeners
+categoryButtons.forEach((btn) => {
+  btn.addEventListener("click", () => selectCategory(btn.dataset.category));
+});
 typingInput.addEventListener("input", handleTypingInput);
 tryAgainBtn.addEventListener("click", resetPractice);
 clearHistoryBtn.addEventListener("click", clearHistory);
