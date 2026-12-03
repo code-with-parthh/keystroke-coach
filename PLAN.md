@@ -1,58 +1,43 @@
-# Typing Coach with Error Analytics — Project Plan
+# TypeSense — Inspection & Priority Upgrade Plan
 
-## Goal
-Build a calm, single-page typing practice web app using only plain **HTML**, **CSS**, and **JavaScript** (no frameworks or build tools). The app measures typing speed (WPM), accuracy, longest mistake-free streak, and tracks which letters you mistype most often across sessions.
-
-## File Structure
-- `index.html` — Page structure: passage display, typing input, results summary, history panel, and top mistyped letters.
-- `style.css` — Dark theme styling using CSS variables, readable typography (20px+ passage text), and responsive layout for mobile (375px) and desktop.
-- `app.js` — All application logic in small, commented functions.
-- `README.md` — How to run, features, and project overview.
-- `PLAN.md` — This step-by-step plan.
+## 1. Project Inventory & Stack
+- **Directory:** `C:\Users\parth\.gemini\antigravity\scratch\typing-coach`
+- **Files:**
+  - `index.html` (9.0 KB) — Single-page layout, category tabs, settings bar, custom text panel, live stats, passage display, typing textarea, results card, summary analytics, Chart.js canvases, history list, and attempt inspector modal.
+  - `style.css` (12.1 KB) — Dark glassmorphism theme using `:root` CSS variables, Grid/Flexbox, `prefers-reduced-motion`, and `375px` responsive rules.
+  - `app.js` (28.3 KB) — Vanilla ES6+ JavaScript containing passage bank, typing engine, timer, metrics, `localStorage` persistence, and Chart.js rendering.
+  - `README.md` (1.3 KB) — Feature overview and run instructions.
+  - `PLAN.md` — Project planning document.
+- **Libraries:** Chart.js v4.4.7 via CDN (no other external dependencies or build tools).
 
 ---
 
-## Milestones
+## 2. How Calculations & Selectors Currently Work
+- **Typing Engine (`handleTypingInput` in `app.js`):** Compares `typingInput.value` against `currentPassage` character-by-character, toggling `.correct`, `.wrong`, and `.current` classes on `<span>` elements.
+- **Timer (`handleTypingInput`):** Starts `startTime = Date.now()` on first character and runs a `250ms` `setInterval` to update live stats and auto-finish when `selectedDuration > 0` is reached.
+- **WPM (`calculateWPM`):** `Math.round((correctCharCount / 5) / (elapsedMs / 60000))`.
+- **Accuracy (`calculateAccuracy`):** Currently uses `correctKeystrokes / totalKeystrokes`, which does not decrement on Backspace and returns `100%` when `totalKeystrokes === 0`.
+- **Selectors:** Category tabs (`Paragraph`, `Poetry`, `Story`, `Technical`, `Custom Text`), Difficulty (`Easy`, `Medium`, `Hard`), Duration (`30s`, `60s`, `120s`, `Unlimited`), and Length (`Short`, `Medium`, `Long`).
 
-### Milestone 1: Project Structure & Plan
-- Create `PLAN.md`, `index.html`, `style.css`, and `app.js` starter files.
-- Initialize a Git repository and make the first commit: `"Add project structure and plan"`.
+---
 
-### Milestone 2: Passage Display & Instant Letter Marking
-- Hardcode 3 short practice passages in `app.js` and pick one at random on load (and on "Try again").
-- Render each character of the passage inside its own `<span>` so we can style it individually.
-- Listen to `input` events on the typing box:
-  - Mark correct characters green (`--correct`).
-  - Mark wrong characters red (`--wrong`).
-  - Show a visible cursor on the current character.
-  - Support Backspace naturally (since we compare the input box value against the passage).
-- Commit: `"Add passage display and letter marking"`.
+## 3. Bugs & Incomplete Features Found
+1. **Accuracy & Backspace:** Pressing Backspace does not remove a typed character from the accuracy/total-typed count, and `0` typed characters shows `100%` instead of `0%` (or `—`). Live `Total Typed` stat is also missing.
+2. **WPM Edge Cases:** `finishAttempt` can divide by `1ms` on instant/pasted input; live WPM clamps to `1000ms` instead of handling `elapsedMs === 0` cleanly.
+3. **Category & Length Content:** `PASSAGE_BANK` only has short 1-sentence samples (~15–22 words), and `applyPassageLength` simply slices to 12 words or repeats the same sentence. It does not meet the required word/line counts or preserve line breaks (`\n`) for Poetry/Technical/Paragraph/Story.
+4. **Custom Text:** Missing optional title input and live word count.
 
-### Milestone 3: Results Metrics
-- Start a timer on the user's first keystroke.
-- When the user finishes typing the passage:
-  - **WPM (Words Per Minute)**: `(characters / 5) / minutesElapsed`
-  - **Accuracy (%)**: `(correctCharacters / totalTypedCharacters) * 100`
-  - **Longest Streak**: Longest run of consecutive correct characters without a mistake.
-- Display the results summary and a "Try again" button.
-- Test the WPM, accuracy, and streak calculation functions with manual examples.
-- Commit: `"Add results metrics"`.
+---
 
-### Milestone 4: History Storage & Mistake Analytics
-- Save each completed attempt to `localStorage` (date, WPM, accuracy, longest streak, and per-letter mistake counts).
-- Wrap `localStorage` reads in `try/catch` so empty or corrupted data never breaks the app.
-- Display a **History** panel (most recent first) with a simple WPM progress bar chart for the last 10 attempts.
-- Display the **Top 5 Most-Mistyped Letters** aggregated across all saved attempts.
-- Add a **"Clear history"** button with a confirmation prompt (`confirm()`).
-- Commit: `"Add history storage and mistake analytics"`.
-
-### Milestone 5: Dark UI & Responsive Layout
-- Apply the dark theme CSS variables in `:root`:
-  - `--bg: #0f1115`, `--surface: #181b22`, `--text: #e6e8ee`, `--muted: #8a90a0`, `--correct: #3ddc97`, `--wrong: #ff5c7a`, `--accent: #7c5cff`
-- Ensure passage text is at least `20px`, calm, and free of distracting animations.
-- Make the layout responsive for both `375px` mobile screens and desktop.
-- Commit: `"Add dark UI and responsive layout"`.
-
-### Milestone 6: Documentation
-- Write `README.md` with setup instructions, features, and demo notes.
-- Commit: `"Add README"`.
+## 4. Priority Plan (Files to Modify: `index.html`, `style.css`, `app.js`, `README.md`)
+1. **Priority 1 — Fix WPM, Accuracy & Core Metrics:**
+   - Make `Accuracy = (correctChars / totalAttemptedChars) * 100` using current typed characters so Backspace removes typed characters consistently; show `0%` when nothing is typed.
+   - Add `Total Typed` to live stats and results; guard `elapsedMs <= 0` -> `0` WPM.
+   - Test with manual scenarios (perfect typing, mistakes, backspace corrections, stopping partway, timer running out).
+2. **Priority 2 — Original Category & Length Content:**
+   - Replace `PASSAGE_BANK` with original, non-repeating passages for `Paragraph`, `Poetry`, `Story`, and `Technical` across `Easy`, `Medium`, `Hard` and `Short`, `Medium`, `Long` word/line targets.
+   - Preserve line breaks (`\n` / `\n\n`) in `.passage` (`white-space: pre-wrap`) and handle `Enter` / newline matching cleanly in the typing engine.
+3. **Priority 3 — Custom Text Title & Live Word Count:**
+   - Add an optional title field and live word counter to `#custom-text-panel`, and record custom titles in history.
+4. **Priority 4 — Polish & Verification:**
+   - Verify `:root` palette, neon/glass typing effects, charts, history persistence, `375px` layout, and zero console errors.
