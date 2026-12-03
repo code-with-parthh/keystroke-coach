@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Coach with Error Analytics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Typing Coach</h1>
+      <p class="subtitle">Practice accuracy, speed, and spot your most-mistyped letters.</p>
+    </header>
+
+    <!-- Practice Area -->
+    <section class="card typing-section" aria-label="Typing practice">
+      <div id="passage-display" class="passage" aria-live="polite"></div>
+      <textarea
+        id="typing-input"
+        class="typing-input"
+        rows="3"
+        placeholder="Start typing here..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+      <div class="actions">
+        <button id="try-again-btn" class="btn btn-primary" type="button">Try again</button>
+      </div>
+    </section>
+
+    <!-- Results Summary (hidden until passage is finished) -->
+    <section id="results-section" class="card results-section hidden" aria-label="Attempt results">
+      <h2>Results</h2>
+      <div class="metrics-grid">
+        <div class="metric">
+          <span class="metric-label">Speed</span>
+          <span id="result-wpm" class="metric-value">0 WPM</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Accuracy</span>
+          <span id="result-accuracy" class="metric-value">0%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Longest Streak</span>
+          <span id="result-streak" class="metric-value">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics & History -->
+    <section class="analytics-grid">
+      <div class="card">
+        <div class="section-header">
+          <h2>Top 5 Mistyped Letters</h2>
+        </div>
+        <ul id="mistake-list" class="mistake-list">
+          <li class="muted-text">No mistakes recorded yet.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2>Recent WPM (Last 10)</h2>
+        </div>
+        <div id="wpm-chart" class="wpm-chart" aria-label="Last 10 WPM scores"></div>
+      </div>
+    </section>
+
+    <section class="card history-section" aria-label="Attempt history">
+      <div class="section-header">
+        <h2>History</h2>
+        <button id="clear-history-btn" class="btn btn-danger" type="button">Clear history</button>
+      </div>
+      <ul id="history-list" class="history-list">
+        <li class="muted-text">Complete a passage to see your history.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
