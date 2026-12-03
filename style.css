@@ -7,7 +7,7 @@
   --accent: #22D3EE;
   --text: #F8FAFC;
   --muted: #94A3B8;
-  --correct: #39FF14;
+  --correct: #FFE600;
   --wrong: #EF4444;
   --border: rgba(248, 250, 252, 0.1);
   --radius: 16px;
@@ -239,16 +239,16 @@ body {
 
 @keyframes neonPop {
   0% {
-    text-shadow: 0 0 14px rgba(57, 255, 20, 0.95), 0 0 24px rgba(57, 255, 20, 0.55);
+    text-shadow: 0 0 14px rgba(255, 230, 0, 0.95), 0 0 24px rgba(255, 200, 0, 0.65);
   }
   100% {
-    text-shadow: 0 0 6px rgba(57, 255, 20, 0.55), 0 0 12px rgba(57, 255, 20, 0.22);
+    text-shadow: 0 0 6px rgba(255, 230, 0, 0.6), 0 0 12px rgba(255, 200, 0, 0.28);
   }
 }
 
 .passage span.correct {
   color: var(--correct);
-  text-shadow: 0 0 6px rgba(57, 255, 20, 0.55), 0 0 12px rgba(57, 255, 20, 0.22);
+  text-shadow: 0 0 6px rgba(255, 230, 0, 0.6), 0 0 12px rgba(255, 200, 0, 0.28);
   animation: neonPop 0.22s ease-out;
 }
 
