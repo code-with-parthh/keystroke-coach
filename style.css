@@ -588,6 +588,22 @@ body {
   font-size: 0.9rem;
 }
 
+/* Results completion animation */
+@keyframes resultsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.results-section:not(.hidden) {
+  animation: resultsReveal 0.28s ease-out;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
