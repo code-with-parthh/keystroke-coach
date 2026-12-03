@@ -93,6 +93,12 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 const attemptModal = document.getElementById("attempt-modal");
 const modalBody = document.getElementById("modal-body");
 const closeModalBtn = document.getElementById("close-modal-btn");
+const statAvgWpm = document.getElementById("stat-avg-wpm");
+const statBestWpm = document.getElementById("stat-best-wpm");
+const statAvgAcc = document.getElementById("stat-avg-acc");
+const statSessions = document.getElementById("stat-sessions");
+const statChars = document.getElementById("stat-chars");
+const statBestStreak = document.getElementById("stat-best-streak");
 
 // App state
 let currentCategory = "Paragraph";
@@ -288,7 +294,7 @@ function getTopMistakes(history, limit = 5) {
 }
 
 /**
- * Render the Top 5 Most-Mistyped Letters list.
+ * Render the Top 5 Most-Mistyped Letters as a horizontal bar chart.
  */
 function renderTopMistakes(history) {
   const top = getTopMistakes(history, 5);
@@ -299,12 +305,58 @@ function renderTopMistakes(history) {
     return;
   }
 
+  const maxCount = top[0][1] || 1;
   for (const [letter, count] of top) {
+    const widthPercent = Math.max(8, Math.round((count / maxCount) * 100));
     const li = document.createElement("li");
     li.className = "mistake-item";
-    li.innerHTML = `<span class="mistake-key">${letter}</span><span class="mistake-count">${count}x</span>`;
+    li.innerHTML = `
+      <span class="mistake-key">${letter}</span>
+      <div class="mistake-bar-track" aria-hidden="true">
+        <div class="mistake-bar-fill" style="width: ${widthPercent}%"></div>
+      </div>
+      <span class="mistake-count">${count}x</span>
+    `;
     mistakeList.appendChild(li);
   }
+}
+
+/**
+ * Compute and render overall summary stats from all saved attempts.
+ */
+function renderSummaryStats(history) {
+  if (history.length === 0) {
+    statAvgWpm.textContent = "0";
+    statBestWpm.textContent = "0";
+    statAvgAcc.textContent = "0%";
+    statSessions.textContent = "0";
+    statChars.textContent = "0";
+    statBestStreak.textContent = "0";
+    return;
+  }
+
+  let totalWpm = 0;
+  let bestWpm = 0;
+  let totalAcc = 0;
+  let totalChars = 0;
+  let bestStreak = 0;
+
+  for (const item of history) {
+    totalWpm += item.wpm || 0;
+    if ((item.wpm || 0) > bestWpm) bestWpm = item.wpm;
+    totalAcc += item.accuracy || 0;
+    if ((item.streak || 0) > bestStreak) bestStreak = item.streak;
+    if (typeof item.correctCount === "number" || typeof item.incorrectCount === "number") {
+      totalChars += (item.correctCount || 0) + (item.incorrectCount || 0);
+    }
+  }
+
+  statAvgWpm.textContent = `${Math.round(totalWpm / history.length)}`;
+  statBestWpm.textContent = `${bestWpm}`;
+  statAvgAcc.textContent = `${Math.round(totalAcc / history.length)}%`;
+  statSessions.textContent = `${history.length}`;
+  statChars.textContent = `${totalChars}`;
+  statBestStreak.textContent = `${bestStreak}`;
 }
 
 /**
@@ -408,6 +460,7 @@ function renderHistory(history) {
  */
 function refreshAnalytics() {
   const history = loadHistory();
+  renderSummaryStats(history);
   renderTopMistakes(history);
   renderWpmChart(history);
   renderHistory(history);
