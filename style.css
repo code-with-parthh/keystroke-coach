@@ -73,6 +73,7 @@ body {
 
 /* Translucent glass panels */
 .card {
+  min-width: 0;
   background: var(--glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -507,6 +508,12 @@ body {
   position: relative;
   height: 220px;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-box canvas {
+  max-width: 100% !important;
 }
 .modal-backdrop {
   position: fixed;
