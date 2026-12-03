@@ -69,6 +69,10 @@ const difficultySelect = document.getElementById("difficulty-select");
 const durationSelect = document.getElementById("duration-select");
 const lengthSelect = document.getElementById("length-select");
 const lengthSettingGroup = document.getElementById("length-setting-group");
+const customTextPanel = document.getElementById("custom-text-panel");
+const customTextInput = document.getElementById("custom-text-input");
+const useCustomTextBtn = document.getElementById("use-custom-text-btn");
+const customTextHint = document.getElementById("custom-text-hint");
 const passageDisplay = document.getElementById("passage-display");
 const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
@@ -140,7 +144,23 @@ function selectCategory(category) {
   categoryButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.category === category);
   });
-  lengthSettingGroup.classList.toggle("hidden", category === "Custom Text");
+  const isCustom = category === "Custom Text";
+  lengthSettingGroup.classList.toggle("hidden", isCustom);
+  customTextPanel.classList.toggle("hidden", !isCustom);
+  resetPractice();
+}
+
+/**
+ * Load user-pasted text into Custom Text mode and start practicing it.
+ */
+function applyCustomText() {
+  const cleaned = customTextInput.value.replace(/\s+/g, " ").trim();
+  if (!cleaned) {
+    customTextHint.textContent = "Please paste or type at least a few words first.";
+    return;
+  }
+  customTextHint.textContent = "Custom passage loaded!";
+  customPassageText = cleaned;
   resetPractice();
 }
 
@@ -532,6 +552,7 @@ lengthSelect.addEventListener("change", (e) => {
   selectedLength = e.target.value;
   resetPractice();
 });
+useCustomTextBtn.addEventListener("click", applyCustomText);
 typingInput.addEventListener("input", handleTypingInput);
 tryAgainBtn.addEventListener("click", resetPractice);
 clearHistoryBtn.addEventListener("click", clearHistory);
