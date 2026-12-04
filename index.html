@@ -108,17 +108,20 @@
           <span id="live-streak" class="live-stat-value">0</span>
         </div>
       </div>
-      <div id="passage-display" class="passage" aria-live="polite"></div>
-      <textarea
-        id="typing-input"
-        class="typing-input"
-        rows="3"
-        placeholder="Start typing here..."
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-      ></textarea>
+      <div id="typing-surface" class="typing-surface">
+        <div id="passage-display" class="passage" aria-live="polite"></div>
+        <span id="typing-caret" class="typing-caret" aria-hidden="true"></span>
+        <span class="focus-prompt" aria-hidden="true">Click here to focus and start typing</span>
+        <textarea
+          id="typing-input"
+          class="visually-hidden"
+          aria-label="Type the displayed passage"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        ></textarea>
+      </div>
       <div class="actions">
         <button id="try-again-btn" class="btn btn-primary" type="button">Try again</button>
       </div>

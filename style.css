@@ -7,7 +7,7 @@
   --accent: #22D3EE;
   --text: #F8FAFC;
   --muted: #94A3B8;
-  --correct: #FFE600;
+  --correct: #FACC15;
   --wrong: #EF4444;
   --border: rgba(248, 250, 252, 0.1);
   --radius: 16px;
@@ -80,15 +80,6 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.35rem;
-}
-
-/* Subtle purple/cyan ambient light on key sections only */
-.typing-section,
-.results-section {
-  box-shadow:
-    0 12px 36px rgba(8, 9, 15, 0.55),
-    0 0 32px rgba(139, 92, 246, 0.09),
-    0 0 24px rgba(34, 211, 238, 0.06);
 }
 
 .hidden {
@@ -237,19 +228,14 @@ body {
   padding: 1rem 1.15rem;
 }
 
-@keyframes neonPop {
-  0% {
-    text-shadow: 0 0 14px rgba(255, 230, 0, 0.95), 0 0 24px rgba(255, 200, 0, 0.65);
-  }
-  100% {
-    text-shadow: 0 0 6px rgba(255, 230, 0, 0.6), 0 0 12px rgba(255, 200, 0, 0.28);
-  }
-}
-
 .passage span.correct {
   color: var(--correct);
-  text-shadow: 0 0 6px rgba(255, 230, 0, 0.6), 0 0 12px rgba(255, 200, 0, 0.28);
-  animation: neonPop 0.22s ease-out;
+}
+
+.passage span.current-word {
+  background-color: rgba(250, 204, 21, 0.08);
+  border-radius: 2px;
+  transition: background-color 0.18s ease;
 }
 
 .passage span.wrong {
@@ -258,16 +244,75 @@ body {
   border-radius: 4px;
 }
 
-/* Current character has a purple/cyan highlight */
 .passage span.current {
   color: var(--text);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.24));
-  border-bottom: 2px solid var(--accent);
-  border-radius: 4px;
 }
 
-/* Typing input box */
-.typing-input {
+.typing-surface {
+  position: relative;
+  margin-top: 1.25rem;
+}
+
+.typing-surface .passage {
+  margin-bottom: 0;
+  cursor: text;
+}
+
+.typing-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1.5em;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 90ms ease-out, height 90ms ease-out, opacity 0.15s ease;
+}
+
+.typing-surface.is-focused .typing-caret {
+  opacity: 1;
+  animation: caretBlink 1s step-end infinite;
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.focus-prompt {
+  position: absolute;
+  top: -1.25rem;
+  right: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  filter: blur(0.35px);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.typing-surface.is-focused .focus-prompt,
+.typing-surface.is-finished .focus-prompt {
+  visibility: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.custom-text-panel .typing-input {
   width: 100%;
   background: rgba(8, 9, 15, 0.65);
   color: var(--text);

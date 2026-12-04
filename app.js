@@ -126,6 +126,8 @@ const customWordCount = document.getElementById("custom-word-count");
 const useCustomTextBtn = document.getElementById("use-custom-text-btn");
 const customTextHint = document.getElementById("custom-text-hint");
 const passageDisplay = document.getElementById("passage-display");
+const typingSurface = document.getElementById("typing-surface");
+const typingCaret = document.getElementById("typing-caret");
 const typingInput = document.getElementById("typing-input");
 const tryAgainBtn = document.getElementById("try-again-btn");
 const liveWpmEl = document.getElementById("live-wpm");
@@ -245,6 +247,46 @@ function renderPassage(text) {
       span.classList.add("current");
     }
     passageDisplay.appendChild(span);
+  }
+  updateCurrentWord(0, passageDisplay.querySelectorAll("span"));
+  updateTypingCaret(0);
+}
+
+function updateTypingCaret(position) {
+  const spans = passageDisplay.querySelectorAll("span");
+  if (!spans.length) return;
+
+  const surfaceRect = typingSurface.getBoundingClientRect();
+  const target = spans[Math.min(position, spans.length - 1)];
+  const targetRect = target.getBoundingClientRect();
+  const isAtEnd = position >= spans.length;
+  const left = (isAtEnd ? targetRect.right : targetRect.left) - surfaceRect.left;
+  const top = targetRect.top - surfaceRect.top;
+
+  typingCaret.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+  typingCaret.style.height = `${targetRect.height}px`;
+}
+
+function updateCurrentWord(position, spans) {
+  spans.forEach((span) => span.classList.remove("current-word"));
+  let wordIndex = Math.min(position, currentPassage.length - 1);
+
+  while (wordIndex < currentPassage.length && /\s/.test(currentPassage[wordIndex])) {
+    wordIndex++;
+  }
+  if (wordIndex >= currentPassage.length) return;
+
+  let wordStart = wordIndex;
+  let wordEnd = wordIndex + 1;
+  while (wordStart > 0 && !/\s/.test(currentPassage[wordStart - 1])) {
+    wordStart--;
+  }
+  while (wordEnd < currentPassage.length && !/\s/.test(currentPassage[wordEnd])) {
+    wordEnd++;
+  }
+
+  for (let i = wordStart; i < wordEnd; i++) {
+    spans[i].classList.add("current-word");
   }
 }
 
@@ -766,6 +808,8 @@ function handleTypingInput() {
     }
   }
 
+  updateCurrentWord(typed.length, spans);
+  updateTypingCaret(typed.length);
   updateLiveStats(correctCount, incorrectCount);
 
   // Update current & longest streak from the current typed text (handles Backspace cleanly)
@@ -836,6 +880,8 @@ function finishAttempt(correctCount, incorrectCount = 0) {
   resultsSection.classList.remove("hidden");
 
   typingInput.disabled = true;
+  typingInput.blur();
+  typingSurface.classList.add("is-finished");
 
   const durationSec = elapsedMs > 0 ? Math.max(1, Math.round(elapsedMs / 1000)) : 0;
 
@@ -881,11 +927,12 @@ function resetPractice() {
   sessionMistakes = {};
 
   renderPassage(currentPassage);
+  typingSurface.classList.remove("is-finished");
   updateLiveStats(0);
   resultsSection.classList.add("hidden");
   typingInput.value = "";
   typingInput.disabled = false;
-  typingInput.focus();
+  typingInput.blur();
 }
 
 // Event listeners
@@ -907,6 +954,18 @@ lengthSelect.addEventListener("change", (e) => {
 customTextInput.addEventListener("input", updateCustomWordCount);
 useCustomTextBtn.addEventListener("click", applyCustomText);
 typingInput.addEventListener("input", handleTypingInput);
+typingSurface.addEventListener("click", () => {
+  if (!typingInput.disabled) typingInput.focus();
+});
+typingInput.addEventListener("focus", () => {
+  typingSurface.classList.add("is-focused");
+});
+typingInput.addEventListener("blur", () => {
+  typingSurface.classList.remove("is-focused");
+});
+window.addEventListener("resize", () => {
+  updateTypingCaret(typingInput.value.length);
+});
 tryAgainBtn.addEventListener("click", resetPractice);
 clearHistoryBtn.addEventListener("click", clearHistory);
 closeModalBtn.addEventListener("click", closeAttemptModal);

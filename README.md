@@ -5,7 +5,7 @@ A calm, dark-glassmorphism typing practice & analytics web app built with plain 
 ## Features
 - **Practice Categories:** Paragraph, Poetry, Story, Technical, and Custom Text.
 - **Pre-Start Settings:** Choose Difficulty (`Easy`, `Medium`, `Hard`), Duration (`30s`, `60s`, `120s`, `Unlimited`), and Passage Length (`Short`, `Medium`, `Long`).
-- **Instant Letter Marking:** Correct letters turn green, wrong letters turn red, and a purple/cyan highlight marks your current character. Backspace works naturally.
+- **Focused Typing Display:** Type directly against the displayed passage, with green/red letter marking, a smooth caret, and a subtle click-to-focus prompt. Backspace works naturally.
 - **Live Typing Stats:** Real-time WPM, Accuracy %, Correct/Incorrect counts, Remaining Time, and Current Streak.
 - **Results & Comparison:** Shows WPM, Accuracy, Longest Streak, and delta badges comparing your latest attempt against the previous one.
 - **Analytics & Chart.js Graphs:** Overall summary metrics, horizontal Top 5 Most-Mistyped Letters chart, plus WPM Over Time, Accuracy Over Time, and Consistency Across Attempts charts.
