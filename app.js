@@ -113,8 +113,213 @@ const PASSAGE_BANK = {
   }
 };
 
+const GUIDE_STORAGE_KEY = "typing_coach_finger_guide";
+const FINGERS = [
+  { id: "left-pinky", name: "Left pinky", shortName: "Pinky", hand: "left" },
+  { id: "left-ring", name: "Left ring finger", shortName: "Ring", hand: "left" },
+  { id: "left-middle", name: "Left middle finger", shortName: "Middle", hand: "left" },
+  { id: "left-index", name: "Left index finger", shortName: "Index", hand: "left" },
+  { id: "right-index", name: "Right index finger", shortName: "Index", hand: "right" },
+  { id: "right-middle", name: "Right middle finger", shortName: "Middle", hand: "right" },
+  { id: "right-ring", name: "Right ring finger", shortName: "Ring", hand: "right" },
+  { id: "right-pinky", name: "Right pinky", shortName: "Pinky", hand: "right" },
+  { id: "thumb", name: "Thumbs", shortName: "Thumb", hand: "both" }
+];
+
+const KEYBOARD_ROWS = [
+  [
+    { label: "Esc", code: "Escape", finger: "left-pinky", width: "wide" },
+    { label: "1", code: "Digit1", finger: "left-pinky" },
+    { label: "2", code: "Digit2", finger: "left-ring" },
+    { label: "3", code: "Digit3", finger: "left-middle" },
+    { label: "4", code: "Digit4", finger: "left-index" },
+    { label: "5", code: "Digit5", finger: "left-index" },
+    { label: "6", code: "Digit6", finger: "right-index" },
+    { label: "7", code: "Digit7", finger: "right-index" },
+    { label: "8", code: "Digit8", finger: "right-middle" },
+    { label: "9", code: "Digit9", finger: "right-ring" },
+    { label: "0", code: "Digit0", finger: "right-pinky" },
+    { label: "-", code: "Minus", finger: "right-pinky" },
+    { label: "=", code: "Equal", finger: "right-pinky" },
+    { label: "Backspace", code: "Backspace", finger: "right-pinky", width: "xwide" }
+  ],
+  [
+    { label: "Tab", code: "Tab", finger: "left-pinky", width: "wide" },
+    { label: "Q", code: "KeyQ", finger: "left-pinky" },
+    { label: "W", code: "KeyW", finger: "left-ring" },
+    { label: "E", code: "KeyE", finger: "left-middle" },
+    { label: "R", code: "KeyR", finger: "left-index" },
+    { label: "T", code: "KeyT", finger: "left-index" },
+    { label: "Y", code: "KeyY", finger: "right-index" },
+    { label: "U", code: "KeyU", finger: "right-index" },
+    { label: "I", code: "KeyI", finger: "right-middle" },
+    { label: "O", code: "KeyO", finger: "right-ring" },
+    { label: "P", code: "KeyP", finger: "right-pinky" },
+    { label: "[", code: "BracketLeft", finger: "right-pinky" },
+    { label: "]", code: "BracketRight", finger: "right-pinky" },
+    { label: "\\", code: "Backslash", finger: "right-pinky", width: "wide" }
+  ],
+  [
+    { label: "Caps", code: "CapsLock", finger: "left-pinky", width: "xwide" },
+    { label: "A", code: "KeyA", finger: "left-pinky" },
+    { label: "S", code: "KeyS", finger: "left-ring" },
+    { label: "D", code: "KeyD", finger: "left-middle" },
+    { label: "F", code: "KeyF", finger: "left-index" },
+    { label: "G", code: "KeyG", finger: "left-index" },
+    { label: "H", code: "KeyH", finger: "right-index" },
+    { label: "J", code: "KeyJ", finger: "right-index" },
+    { label: "K", code: "KeyK", finger: "right-middle" },
+    { label: "L", code: "KeyL", finger: "right-ring" },
+    { label: ";", code: "Semicolon", finger: "right-pinky" },
+    { label: "'", code: "Quote", finger: "right-pinky" },
+    { label: "Enter", code: "Enter", finger: "right-pinky", width: "xwide" }
+  ],
+  [
+    { label: "Shift", code: "ShiftLeft", finger: "left-pinky", width: "xwide" },
+    { label: "Z", code: "KeyZ", finger: "left-pinky" },
+    { label: "X", code: "KeyX", finger: "left-ring" },
+    { label: "C", code: "KeyC", finger: "left-middle" },
+    { label: "V", code: "KeyV", finger: "left-index" },
+    { label: "B", code: "KeyB", finger: "left-index" },
+    { label: "N", code: "KeyN", finger: "right-index" },
+    { label: "M", code: "KeyM", finger: "right-index" },
+    { label: ",", code: "Comma", finger: "right-middle" },
+    { label: ".", code: "Period", finger: "right-ring" },
+    { label: "/", code: "Slash", finger: "right-pinky" },
+    { label: "Shift", code: "ShiftRight", finger: "right-pinky", width: "xwide" }
+  ],
+  [
+    { label: "Ctrl", code: "ControlLeft", finger: "left-pinky", width: "wide" },
+    { label: "Alt", code: "AltLeft", finger: "left-pinky", width: "wide" },
+    { label: "Space", code: "Space", finger: "thumb", width: "space" },
+    { label: "Alt", code: "AltRight", finger: "right-pinky", width: "wide" },
+    { label: "Ctrl", code: "ControlRight", finger: "right-pinky", width: "wide" }
+  ]
+];
+
+const CHARACTER_KEYS = {};
+KEYBOARD_ROWS.flat().forEach((key) => {
+  if (key.code.startsWith("Key")) {
+    CHARACTER_KEYS[key.label.toLowerCase()] = key;
+  } else if (key.code.startsWith("Digit")) {
+    CHARACTER_KEYS[key.label] = key;
+  } else if ([";", "'", ",", ".", "/", "-", "=", "[", "]", "\\"].includes(key.label)) {
+    CHARACTER_KEYS[key.label] = key;
+  } else if (key.code === "Space") {
+    CHARACTER_KEYS[" "] = key;
+  }
+});
+
+const GUIDE_LESSONS = [
+  {
+    title: "Understanding the Keyboard",
+    description: "Get comfortable with the QWERTY layout and the keys you will use every day.",
+    explanation: "Letters sit in three rows. Numbers and symbols are above them, while the long Space bar, Enter, Shift, and Backspace help control your typing. The colored keys show the finger zones used throughout this course.",
+    example: "Find the A key on the home row, then follow the rows up to Q and down to Z.",
+    exerciseTitle: "Explore the main key groups",
+    instruction: "Press each highlighted key on your physical keyboard. Watch its position and finger color.",
+    exercise: "QWERTYUIOP ASDFGHJKL; ZXCVBNM 1234567890"
+  },
+  {
+    title: "Home Row Position",
+    description: "Learn the balanced starting position that makes every other key easier to reach.",
+    explanation: "Rest your left fingers on A, S, D, F and your right fingers on J, K, L, semicolon. Let both thumbs rest lightly over Space. The small bumps on F and J help you find home without looking.",
+    example: "Place your fingers on ASDF JKL; and return to those keys after every reach.",
+    exerciseTitle: "Settle into the home row",
+    instruction: "Keep your fingers resting on their home keys. Press the highlighted character without lifting the other fingers.",
+    exercise: "asdf jkl; asdf jkl;"
+  },
+  {
+    title: "Left-Hand Finger Placement",
+    description: "Give each left-hand finger its own column of keys.",
+    explanation: "The left pinky covers Q, A, Z; the ring finger covers W, S, X; the middle finger covers E, D, C; and the index finger reaches R, F, V, T, G, B. Return to A-S-D-F after each reach.",
+    example: "A is left pinky, S is left ring, D is left middle, and F is left index.",
+    exerciseTitle: "Practise the left hand",
+    instruction: "Use only the highlighted left-hand finger, then bring it back to its home-row key.",
+    exercise: "asdfasdf"
+  },
+  {
+    title: "Right-Hand Finger Placement",
+    description: "Mirror the left hand and learn the right-hand key columns.",
+    explanation: "The right index finger covers Y, U, H, J, N, M; the middle finger covers I, K and comma; the ring finger covers O, L and period; and the pinky covers P, semicolon, slash, brackets, Enter and Backspace.",
+    example: "J is right index, K is right middle, L is right ring, and semicolon is right pinky.",
+    exerciseTitle: "Practise the right hand",
+    instruction: "Keep your left hand relaxed on its home row and use the highlighted right-hand finger.",
+    exercise: "jkl;jkl;"
+  },
+  {
+    title: "Upper Row Practice",
+    description: "Reach upward from the home row while keeping your wrists relaxed.",
+    explanation: "Move each finger up to its matching upper-row column: Q-W-E-R-T on the left and Y-U-I-O-P on the right. Reach gently, press, then return to home row.",
+    example: "The left index finger reaches from F to R and T; the right index reaches from J to Y and U.",
+    exerciseTitle: "Reach to the upper row",
+    instruction: "Follow each key glow with the matching finger, then return to the home row.",
+    exercise: "qwertyuiop"
+  },
+  {
+    title: "Bottom Row Practice",
+    description: "Reach down to the lower row without sliding your whole hand.",
+    explanation: "From home row, reach down to Z-X-C-V-B with the left hand and N-M-comma-period with the right. The index fingers cover the two middle columns; the pinkies cover Z and slash.",
+    example: "C uses your left middle finger; N uses your right index finger.",
+    exerciseTitle: "Reach to the bottom row",
+    instruction: "Press each target with its assigned finger and bring your hand back to home position.",
+    exercise: "zxcvbnm"
+  },
+  {
+    title: "Spacebar and Special Keys",
+    description: "Use your thumbs for spaces and your pinkies for common control keys.",
+    explanation: "Either thumb can press Space. Use a pinky for Shift, Enter, and Backspace. For a capital letter, hold Shift with the pinky opposite the hand typing the letter.",
+    example: "Type a word, tap Space with a thumb, and use the opposite pinky with Shift for a capital.",
+    exerciseTitle: "Try the special keys",
+    instruction: "Press each highlighted key. For Shift, either Shift key is accepted; use a pinky.",
+    exercise: [
+      { code: "ShiftLeft", label: "Shift", finger: "left-pinky" },
+      { code: "Space", label: "Space", finger: "thumb" },
+      { code: "Enter", label: "Enter", finger: "right-pinky" },
+      { code: "Backspace", label: "Backspace", finger: "right-pinky" }
+    ]
+  },
+  {
+    title: "Complete Keyboard Practice",
+    description: "Bring every letter and the spacebar together in a smooth, steady rhythm.",
+    explanation: "Accuracy comes before speed. Keep your eyes on the text, let each finger return to home row, and pause if your hands feel tense.",
+    example: "The quick brown fox jumps over the lazy dog.",
+    exerciseTitle: "Type a complete sentence",
+    instruction: "Use the finger colors as a guide. Aim for relaxed, accurate typing rather than speed.",
+    exercise: "the quick brown fox jumps over the lazy dog"
+  }
+];
+
 // DOM elements
 const categoryButtons = document.querySelectorAll(".tab-btn");
+const appContainer = document.querySelector(".container");
+const practiceView = document.getElementById("practice-view");
+const fingerGuide = document.getElementById("finger-guide");
+const lessonList = document.getElementById("lesson-list");
+const lessonStage = document.getElementById("lesson-stage");
+const lessonTitle = document.getElementById("lesson-title");
+const lessonDescription = document.getElementById("lesson-description");
+const lessonExplanation = document.getElementById("lesson-explanation");
+const lessonExample = document.getElementById("lesson-example");
+const exerciseTitle = document.getElementById("exercise-title");
+const lessonInstruction = document.getElementById("lesson-instruction");
+const exerciseProgress = document.getElementById("exercise-progress");
+const targetKey = document.getElementById("target-key");
+const targetFinger = document.getElementById("target-finger");
+const lessonFeedback = document.getElementById("lesson-feedback");
+const fingerTip = document.getElementById("finger-tip");
+const handDiagram = document.getElementById("hand-diagram");
+const virtualKeyboard = document.getElementById("virtual-keyboard");
+const fingerLegend = document.getElementById("finger-legend");
+const lessonStartButton = document.getElementById("lesson-start-btn");
+const lessonPreviousButton = document.getElementById("lesson-previous-btn");
+const lessonNextButton = document.getElementById("lesson-next-btn");
+const courseCompletion = document.getElementById("course-completion");
+const guideCompletedLessons = document.getElementById("guide-completed-lessons");
+const guideCurrentLesson = document.getElementById("guide-current-lesson");
+const guideAccuracy = document.getElementById("guide-accuracy");
+const guideKeysLearned = document.getElementById("guide-keys-learned");
+const guideLearnedKeyList = document.getElementById("guide-learned-key-list");
 const difficultySelect = document.getElementById("difficulty-select");
 const durationSelect = document.getElementById("duration-select");
 const lengthSelect = document.getElementById("length-select");
@@ -175,12 +380,381 @@ let currentPassage = "";
 let startTime = null;
 let liveTimerId = null;
 let isFinished = false;
-let previousTypedLength = 0;
-let totalKeystrokes = 0;
-let correctKeystrokes = 0;
 let currentStreak = 0;
 let longestStreak = 0;
 let sessionMistakes = {};
+let guideState = loadGuideProgress();
+let activeLessonIndex = guideState.currentLesson;
+let exerciseTargets = [];
+let exerciseIndex = guideState.exerciseIndexes[activeLessonIndex] || 0;
+let guidePracticeActive = guideState.lessonStarted;
+
+function loadGuideProgress() {
+  const initial = {
+    completedLessons: [],
+    currentLesson: 0,
+    furthestLesson: 0,
+    correctAttempts: 0,
+    incorrectAttempts: 0,
+    learnedKeys: [],
+    exerciseIndexes: {},
+    lessonStarted: false
+  };
+
+  try {
+    const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+    if (!raw) return initial;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return initial;
+
+    const validLesson = (value) => Number.isInteger(value) && value >= 0 && value < GUIDE_LESSONS.length;
+    const completedLessons = Array.isArray(saved.completedLessons)
+      ? [...new Set(saved.completedLessons.filter(validLesson))]
+      : [];
+    const highestCompleted = completedLessons.length ? Math.max(...completedLessons) : -1;
+    const furthestLesson = Math.min(
+      GUIDE_LESSONS.length - 1,
+      Math.max(highestCompleted + 1, validLesson(saved.furthestLesson) ? saved.furthestLesson : 0)
+    );
+    const currentLesson = validLesson(saved.currentLesson)
+      ? Math.min(saved.currentLesson, furthestLesson)
+      : furthestLesson;
+    const lessonStarted = saved.lessonStarted === true;
+    const exerciseIndexes = {};
+
+    if (saved.exerciseIndexes && typeof saved.exerciseIndexes === "object") {
+      Object.entries(saved.exerciseIndexes).forEach(([lesson, index]) => {
+        const lessonIndex = Number(lesson);
+        if (validLesson(lessonIndex) && Number.isInteger(index) && index >= 0) {
+          const targetCount = getExerciseTargets(lessonIndex).length;
+          const isCompleted = completedLessons.includes(lessonIndex) && !(lessonStarted && lessonIndex === currentLesson);
+          const maxIndex = isCompleted ? targetCount : Math.max(0, targetCount - 1);
+          exerciseIndexes[lessonIndex] = Math.min(index, maxIndex);
+        }
+      });
+    }
+
+    return {
+      completedLessons,
+      currentLesson,
+      furthestLesson,
+      correctAttempts: Number.isSafeInteger(saved.correctAttempts) && saved.correctAttempts >= 0 ? saved.correctAttempts : 0,
+      incorrectAttempts: Number.isSafeInteger(saved.incorrectAttempts) && saved.incorrectAttempts >= 0 ? saved.incorrectAttempts : 0,
+      learnedKeys: Array.isArray(saved.learnedKeys)
+        ? [...new Set(saved.learnedKeys.filter((key) =>
+          typeof key === "string" && Object.prototype.hasOwnProperty.call(CHARACTER_KEYS, key)
+        ))]
+        : [],
+      exerciseIndexes,
+      lessonStarted
+    };
+  } catch (error) {
+    console.warn("Could not read finger guide progress from localStorage:", error);
+    return initial;
+  }
+}
+
+function saveGuideProgress() {
+  try {
+    localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(guideState));
+  } catch (error) {
+    console.warn("Could not save finger guide progress to localStorage:", error);
+  }
+}
+
+function getExerciseTargets(lessonIndex) {
+  const exercise = GUIDE_LESSONS[lessonIndex].exercise;
+  if (Array.isArray(exercise)) return exercise;
+
+  return Array.from(exercise, (character) => {
+    const key = CHARACTER_KEYS[character.toLowerCase()];
+    return key
+      ? { code: key.code, label: character === " " ? "Space" : character.toUpperCase(), finger: key.finger }
+      : { code: "", label: character, finger: "thumb" };
+  });
+}
+
+function renderFingerGuide() {
+  const lesson = GUIDE_LESSONS[activeLessonIndex];
+  lessonStage.textContent = `LESSON ${activeLessonIndex + 1} OF ${GUIDE_LESSONS.length}`;
+  lessonTitle.textContent = lesson.title;
+  lessonDescription.textContent = lesson.description;
+  lessonExplanation.textContent = lesson.explanation;
+  lessonExample.textContent = lesson.example;
+  exerciseTitle.textContent = lesson.exerciseTitle;
+  lessonInstruction.textContent = lesson.instruction;
+  exerciseTargets = getExerciseTargets(activeLessonIndex);
+  const isComplete = guideState.completedLessons.includes(activeLessonIndex) && !guidePracticeActive;
+  const maxExerciseIndex = isComplete ? exerciseTargets.length : Math.max(0, exerciseTargets.length - 1);
+  exerciseIndex = Math.min(guideState.exerciseIndexes[activeLessonIndex] || 0, maxExerciseIndex);
+  renderLessonList();
+  renderGuideDashboard();
+  updateGuideTarget();
+  lessonFeedback.classList.remove("is-error", "is-success", "is-active");
+  lessonFeedback.classList.toggle("is-active", guidePracticeActive);
+  lessonFeedback.classList.toggle("is-success", isComplete);
+  lessonFeedback.textContent = guidePracticeActive
+    ? "You're practising now. Press the highlighted key to continue."
+    : isComplete
+      ? "Lesson complete! Revisit it any time or continue to the next lesson."
+      : "Read the lesson, then start the guided practice.";
+  updateLessonControls();
+}
+
+function renderLessonList() {
+  lessonList.innerHTML = "";
+  GUIDE_LESSONS.forEach((lesson, index) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    const number = document.createElement("span");
+    const label = document.createElement("span");
+    const isComplete = guideState.completedLessons.includes(index);
+
+    button.type = "button";
+    button.className = "lesson-list-item";
+    button.disabled = index > guideState.furthestLesson;
+    button.classList.toggle("is-current", index === activeLessonIndex);
+    button.classList.toggle("is-complete", isComplete);
+    number.className = "lesson-number";
+    number.textContent = isComplete ? "✓" : String(index + 1).padStart(2, "0");
+    label.textContent = lesson.title;
+    button.append(number, label);
+    button.addEventListener("click", () => selectGuideLesson(index));
+    item.appendChild(button);
+    lessonList.appendChild(item);
+  });
+}
+
+function renderGuideDashboard() {
+  const completed = guideState.completedLessons.length;
+  const attempts = guideState.correctAttempts + guideState.incorrectAttempts;
+  const accuracy = attempts ? Math.round((guideState.correctAttempts / attempts) * 100) : null;
+  const completion = Math.round((completed / GUIDE_LESSONS.length) * 100);
+
+  courseCompletion.textContent = `${completion}%`;
+  courseCompletion.parentElement.style.setProperty("--completion", `${completion}%`);
+  guideCompletedLessons.textContent = `${completed} / ${GUIDE_LESSONS.length}`;
+  guideCurrentLesson.textContent = `Lesson ${activeLessonIndex + 1}`;
+  guideAccuracy.textContent = accuracy === null ? "—" : `${accuracy}%`;
+  guideKeysLearned.textContent = `${guideState.learnedKeys.length}`;
+  guideLearnedKeyList.innerHTML = "";
+  if (!guideState.learnedKeys.length) {
+    const empty = document.createElement("span");
+    empty.className = "muted-text";
+    empty.textContent = "Your practiced keys will appear here.";
+    guideLearnedKeyList.appendChild(empty);
+    return;
+  }
+  guideState.learnedKeys.slice().sort().forEach((key) => {
+    const chip = document.createElement("span");
+    chip.className = "learned-key-chip";
+    chip.textContent = key === " " ? "Space" : key.toUpperCase();
+    guideLearnedKeyList.appendChild(chip);
+  });
+}
+
+function renderKeyboard() {
+  virtualKeyboard.innerHTML = "";
+  KEYBOARD_ROWS.forEach((keys) => {
+    const row = document.createElement("div");
+    row.className = "keyboard-row";
+    keys.forEach((key) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `keyboard-key finger-${key.finger} key-${key.width || "normal"}`;
+      button.dataset.keyCode = key.code;
+      button.dataset.finger = key.finger;
+      button.textContent = key.label;
+      button.setAttribute("aria-label", `${key.label}, ${getFingerName(key.finger)}`);
+      button.addEventListener("click", () => {
+        if (guidePracticeActive) handleGuideKey(key.code, key.label);
+      });
+      row.appendChild(button);
+    });
+    virtualKeyboard.appendChild(row);
+  });
+}
+
+function renderHandsAndLegend() {
+  handDiagram.innerHTML = "";
+  [
+    { hand: "left", label: "LEFT HAND", fingers: ["left-pinky", "left-ring", "left-middle", "left-index", "thumb"] },
+    { hand: "right", label: "RIGHT HAND", fingers: ["thumb", "right-index", "right-middle", "right-ring", "right-pinky"] }
+  ].forEach((group) => {
+    const wrapper = document.createElement("div");
+    const title = document.createElement("span");
+    const hand = document.createElement("div");
+    wrapper.className = `hand-group hand-group-${group.hand}`;
+    title.className = "hand-label";
+    title.textContent = group.label;
+    hand.className = `hand hand-${group.hand}`;
+
+    group.fingers.forEach((fingerId) => {
+      const finger = document.createElement("span");
+      finger.className = `hand-finger finger-${fingerId}`;
+      finger.dataset.finger = fingerId;
+      finger.textContent = fingerId === "thumb" ? "T" : getFingerName(fingerId).replace(/^(Left|Right) /, "").slice(0, 1);
+      finger.title = getFingerName(fingerId);
+      hand.appendChild(finger);
+    });
+    const palm = document.createElement("span");
+    palm.className = "hand-palm";
+    palm.setAttribute("aria-hidden", "true");
+    hand.appendChild(palm);
+    wrapper.append(title, hand);
+    handDiagram.appendChild(wrapper);
+  });
+
+  fingerLegend.innerHTML = "";
+  FINGERS.forEach((finger) => {
+    const item = document.createElement("span");
+    const swatch = document.createElement("i");
+    item.className = "legend-item";
+    swatch.className = `legend-swatch finger-${finger.id}`;
+    swatch.setAttribute("aria-hidden", "true");
+    item.append(swatch, document.createTextNode(finger.name));
+    fingerLegend.appendChild(item);
+  });
+}
+
+function getFingerName(fingerId) {
+  const finger = FINGERS.find((item) => item.id === fingerId);
+  return finger ? finger.name : "Thumbs";
+}
+
+function updateGuideTarget() {
+  const target = exerciseTargets[exerciseIndex];
+  virtualKeyboard.querySelectorAll(".keyboard-key").forEach((key) => {
+    key.classList.remove("is-target");
+  });
+  handDiagram.querySelectorAll(".hand-finger").forEach((finger) => {
+    finger.classList.remove("is-target");
+  });
+
+  if (!target) {
+    targetKey.textContent = "✓";
+    targetFinger.textContent = "Lesson complete";
+    fingerTip.textContent = "Great work. Your practice is complete.";
+    exerciseProgress.textContent = `${exerciseTargets.length} / ${exerciseTargets.length} keys`;
+    return;
+  }
+
+  const displayKey = target.label === " " ? "Space" : target.label;
+  const fingerName = getFingerName(target.finger);
+  targetKey.textContent = displayKey;
+  const isShiftTarget = target.code.startsWith("Shift");
+  targetFinger.textContent = isShiftTarget ? "Either pinky" : fingerName;
+  fingerTip.textContent = isShiftTarget
+    ? `Press ${displayKey} with either pinky finger.`
+    : `Press ${displayKey} with your ${fingerName.toLowerCase()}.`;
+  exerciseProgress.textContent = `${exerciseIndex} / ${exerciseTargets.length} keys`;
+
+  virtualKeyboard.querySelectorAll(".keyboard-key").forEach((key) => {
+    if (key.dataset.keyCode === target.code || (target.code.startsWith("Shift") && key.dataset.keyCode.startsWith("Shift"))) {
+      key.classList.add("is-target");
+    }
+  });
+  handDiagram.querySelectorAll(".hand-finger").forEach((finger) => {
+    if (
+      finger.dataset.finger === target.finger ||
+      (isShiftTarget && ["left-pinky", "right-pinky"].includes(finger.dataset.finger))
+    ) {
+      finger.classList.add("is-target");
+    }
+  });
+}
+
+function updateLessonControls() {
+  const isComplete = guideState.completedLessons.includes(activeLessonIndex) && !guidePracticeActive;
+  lessonStartButton.disabled = guidePracticeActive;
+  lessonStartButton.classList.toggle("hidden", guidePracticeActive);
+  lessonStartButton.textContent = guideState.lessonStarted
+    ? `Continue lesson ${activeLessonIndex + 1}`
+    : isComplete
+      ? "Practise this lesson again"
+      : `Start lesson ${activeLessonIndex + 1}`;
+  lessonPreviousButton.disabled = activeLessonIndex === 0;
+  lessonNextButton.disabled = !isComplete || activeLessonIndex === GUIDE_LESSONS.length - 1;
+  lessonNextButton.textContent = activeLessonIndex === GUIDE_LESSONS.length - 1 && isComplete
+    ? "Course complete!"
+    : isComplete
+      ? "Next lesson"
+      : "Complete practice to continue";
+}
+
+function selectGuideLesson(index) {
+  if (index > guideState.furthestLesson || index < 0 || index >= GUIDE_LESSONS.length) return;
+  guidePracticeActive = false;
+  guideState.lessonStarted = false;
+  guideState.currentLesson = index;
+  activeLessonIndex = index;
+  exerciseIndex = guideState.exerciseIndexes[index] || 0;
+  saveGuideProgress();
+  renderFingerGuide();
+}
+
+function startGuideLesson() {
+  const isComplete = guideState.completedLessons.includes(activeLessonIndex);
+  if (isComplete) {
+    exerciseIndex = 0;
+    guideState.exerciseIndexes[activeLessonIndex] = 0;
+  }
+  guideState.currentLesson = activeLessonIndex;
+  guideState.lessonStarted = true;
+  guidePracticeActive = true;
+  saveGuideProgress();
+  lessonFeedback.classList.remove("is-error", "is-success");
+  lessonFeedback.classList.add("is-active");
+  lessonFeedback.textContent = "Follow the highlighted key and use the matching finger.";
+  updateGuideTarget();
+  updateLessonControls();
+}
+
+function handleGuideKey(code, pressedLabel) {
+  if (!guidePracticeActive) return;
+  const target = exerciseTargets[exerciseIndex];
+  if (!target) return;
+  const isShiftTarget = target.code.startsWith("Shift") && code.startsWith("Shift");
+
+  if (code === target.code || isShiftTarget) {
+    guideState.correctAttempts++;
+    if (target.label.length === 1 && target.label !== " ") {
+      const learnedKey = target.label.toLowerCase();
+      if (!guideState.learnedKeys.includes(learnedKey)) guideState.learnedKeys.push(learnedKey);
+    }
+    exerciseIndex++;
+    guideState.exerciseIndexes[activeLessonIndex] = exerciseIndex;
+    lessonFeedback.classList.remove("is-error");
+    lessonFeedback.classList.add("is-success");
+    lessonFeedback.textContent = exerciseIndex >= exerciseTargets.length
+      ? "Excellent work! You completed every key in this lesson."
+      : "Correct! Nice and steady — now follow the next highlight.";
+
+    if (exerciseIndex >= exerciseTargets.length) {
+      guidePracticeActive = false;
+      guideState.lessonStarted = false;
+      if (!guideState.completedLessons.includes(activeLessonIndex)) {
+        guideState.completedLessons.push(activeLessonIndex);
+      }
+      guideState.furthestLesson = Math.min(
+        GUIDE_LESSONS.length - 1,
+        Math.max(guideState.furthestLesson, activeLessonIndex + 1)
+      );
+    }
+  } else {
+    guideState.incorrectAttempts++;
+    const label = pressedLabel || "that key";
+    lessonFeedback.classList.remove("is-success");
+    lessonFeedback.classList.add("is-error");
+    lessonFeedback.textContent = `That's ${label}. Try ${target.label} with your ${getFingerName(target.finger).toLowerCase()}.`;
+  }
+
+  saveGuideProgress();
+  renderGuideDashboard();
+  renderLessonList();
+  updateGuideTarget();
+  updateLessonControls();
+}
 
 /**
  * Pick the passage matching the active category, difficulty, and length.
@@ -202,6 +776,14 @@ function selectCategory(category) {
   categoryButtons.forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.category === category);
   });
+  const isGuide = category === "Finger Placement Guide";
+  appContainer.classList.toggle("guide-mode", isGuide);
+  practiceView.classList.toggle("hidden", isGuide);
+  fingerGuide.classList.toggle("hidden", !isGuide);
+  if (isGuide) {
+    renderFingerGuide();
+    return;
+  }
   const isCustom = category === "Custom Text";
   lengthSettingGroup.classList.toggle("hidden", isCustom);
   customTextPanel.classList.toggle("hidden", !isCustom);
@@ -382,7 +964,31 @@ function loadHistory() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+      .map((item) => {
+        const integerOrZero = (value) => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+        const mistakes = Object.create(null);
+        if (item.mistakes && typeof item.mistakes === "object" && !Array.isArray(item.mistakes)) {
+          Object.entries(item.mistakes).forEach(([letter, count]) => {
+            if (Number.isSafeInteger(count) && count > 0) mistakes[letter] = count;
+          });
+        }
+
+        return {
+          date: typeof item.date === "string" ? item.date : "",
+          category: typeof item.category === "string" ? item.category : "Paragraph",
+          wpm: integerOrZero(item.wpm),
+          accuracy: Math.min(100, integerOrZero(item.accuracy)),
+          correctCount: Number.isSafeInteger(item.correctCount) && item.correctCount >= 0 ? item.correctCount : undefined,
+          incorrectCount: Number.isSafeInteger(item.incorrectCount) && item.incorrectCount >= 0 ? item.incorrectCount : undefined,
+          streak: integerOrZero(item.streak),
+          duration: integerOrZero(item.duration),
+          mistakes
+        };
+      });
   } catch (error) {
     console.warn("Could not read history from localStorage:", error);
     return [];
@@ -406,9 +1012,8 @@ function saveAttempt(attempt) {
  * Aggregate per-letter mistakes across all attempts and return the top N.
  */
 function getTopMistakes(history, limit = 5) {
-  const totals = {};
+  const totals = Object.create(null);
   for (const attempt of history) {
-    if (!attempt.mistakes) continue;
     for (const [letter, count] of Object.entries(attempt.mistakes)) {
       totals[letter] = (totals[letter] || 0) + count;
     }
@@ -435,14 +1040,21 @@ function renderTopMistakes(history) {
   for (const [letter, count] of top) {
     const widthPercent = Math.max(8, Math.round((count / maxCount) * 100));
     const li = document.createElement("li");
+    const key = document.createElement("span");
+    const track = document.createElement("div");
+    const fill = document.createElement("div");
+    const total = document.createElement("span");
     li.className = "mistake-item";
-    li.innerHTML = `
-      <span class="mistake-key">${letter}</span>
-      <div class="mistake-bar-track" aria-hidden="true">
-        <div class="mistake-bar-fill" style="width: ${widthPercent}%"></div>
-      </div>
-      <span class="mistake-count">${count}x</span>
-    `;
+    key.className = "mistake-key";
+    key.textContent = letter;
+    track.className = "mistake-bar-track";
+    track.setAttribute("aria-hidden", "true");
+    fill.className = "mistake-bar-fill";
+    fill.style.width = `${widthPercent}%`;
+    total.className = "mistake-count";
+    total.textContent = `${count}x`;
+    track.appendChild(fill);
+    li.append(key, track, total);
     mistakeList.appendChild(li);
   }
 }
@@ -502,11 +1114,15 @@ function renderWpmChart(history) {
   for (const item of recent) {
     const heightPercent = Math.max(10, Math.round((item.wpm / maxWpm) * 100));
     const barWrapper = document.createElement("div");
+    const label = document.createElement("span");
+    const bar = document.createElement("div");
     barWrapper.className = "wpm-bar-wrapper";
-    barWrapper.innerHTML = `
-      <span class="wpm-bar-label">${item.wpm}</span>
-      <div class="wpm-bar" style="height: ${heightPercent}%" title="${item.wpm} WPM"></div>
-    `;
+    label.className = "wpm-bar-label";
+    label.textContent = `${item.wpm}`;
+    bar.className = "wpm-bar";
+    bar.style.height = `${heightPercent}%`;
+    bar.title = `${item.wpm} WPM`;
+    barWrapper.append(label, bar);
     wpmChart.appendChild(barWrapper);
   }
 }
@@ -515,31 +1131,66 @@ function renderWpmChart(history) {
  * Open the Attempt Inspector modal with full details for one saved attempt.
  */
 function openAttemptModal(item) {
-  const dateStr = new Date(item.date).toLocaleString();
+  const date = new Date(item.date);
+  const dateStr = Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleString();
   const category = item.category || "Paragraph";
   const correct = typeof item.correctCount === "number" ? item.correctCount : "—";
   const incorrect = typeof item.incorrectCount === "number" ? item.incorrectCount : "—";
   const duration = typeof item.duration === "number" ? `${item.duration}s` : "—";
+  const createMetric = (label, value) => {
+    const metric = document.createElement("div");
+    const metricLabel = document.createElement("span");
+    const metricValue = document.createElement("span");
+    metric.className = "metric";
+    metricLabel.className = "metric-label";
+    metricLabel.textContent = label;
+    metricValue.className = "metric-value";
+    metricValue.textContent = `${value}`;
+    metric.append(metricLabel, metricValue);
+    return metric;
+  };
 
-  const mistakeEntries = item.mistakes ? Object.entries(item.mistakes).sort((a, b) => b[1] - a[1]) : [];
-  const mistakesHtml = mistakeEntries.length
-    ? mistakeEntries.map(([k, v]) => `<span class="mistake-chip">${k}: ${v}x</span>`).join("")
-    : '<span class="muted-text">No mistakes in this attempt!</span>';
+  modalBody.innerHTML = "";
+  const dateLabel = document.createElement("p");
+  const categoryLabel = document.createElement("strong");
+  const metrics = document.createElement("div");
+  const mistakesSection = document.createElement("div");
+  const mistakesLabel = document.createElement("p");
+  const mistakes = document.createElement("div");
+  dateLabel.className = "history-date";
+  dateLabel.append(document.createTextNode(`${dateStr} · `));
+  categoryLabel.textContent = category;
+  dateLabel.appendChild(categoryLabel);
+  metrics.className = "modal-grid";
+  metrics.append(
+    createMetric("WPM", item.wpm),
+    createMetric("Accuracy", `${item.accuracy}%`),
+    createMetric("Correct / Wrong", `${correct} / ${incorrect}`),
+    createMetric("Longest Streak", item.streak),
+    createMetric("Duration", duration)
+  );
+  mistakesLabel.className = "metric-label";
+  mistakesLabel.style.marginBottom = "0.4rem";
+  mistakesLabel.textContent = "Mistyped Letters";
+  mistakes.className = "modal-mistakes";
 
-  modalBody.innerHTML = `
-    <p class="history-date">${dateStr} · <strong>${category}</strong></p>
-    <div class="modal-grid">
-      <div class="metric"><span class="metric-label">WPM</span><span class="metric-value">${item.wpm}</span></div>
-      <div class="metric"><span class="metric-label">Accuracy</span><span class="metric-value">${item.accuracy}%</span></div>
-      <div class="metric"><span class="metric-label">Correct / Wrong</span><span class="metric-value">${correct} / ${incorrect}</span></div>
-      <div class="metric"><span class="metric-label">Longest Streak</span><span class="metric-value">${item.streak}</span></div>
-      <div class="metric"><span class="metric-label">Duration</span><span class="metric-value">${duration}</span></div>
-    </div>
-    <div>
-      <p class="metric-label" style="margin-bottom: 0.4rem;">Mistyped Letters</p>
-      <div class="modal-mistakes">${mistakesHtml}</div>
-    </div>
-  `;
+  const mistakeEntries = Object.entries(item.mistakes).sort((a, b) => b[1] - a[1]);
+  if (mistakeEntries.length) {
+    mistakeEntries.forEach(([letter, count]) => {
+      const chip = document.createElement("span");
+      chip.className = "mistake-chip";
+      chip.textContent = `${letter}: ${count}x`;
+      mistakes.appendChild(chip);
+    });
+  } else {
+    const empty = document.createElement("span");
+    empty.className = "muted-text";
+    empty.textContent = "No mistakes in this attempt!";
+    mistakes.appendChild(empty);
+  }
+
+  mistakesSection.append(mistakesLabel, mistakes);
+  modalBody.append(dateLabel, metrics, mistakesSection);
   attemptModal.classList.remove("hidden");
 }
 
@@ -562,19 +1213,23 @@ function renderHistory(history) {
   for (const item of history) {
     const li = document.createElement("li");
     const btn = document.createElement("button");
+    const dateLabel = document.createElement("span");
+    const statsLabel = document.createElement("span");
     btn.type = "button";
     btn.className = "history-item history-item-btn";
-    const dateStr = new Date(item.date).toLocaleString([], {
+    const date = new Date(item.date);
+    const dateStr = Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleString([], {
       month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit"
     });
     const category = item.category || "Paragraph";
-    btn.innerHTML = `
-      <span class="history-date">${dateStr} · ${category}</span>
-      <span class="history-stats">${item.wpm} WPM · ${item.accuracy}% · Streak ${item.streak}</span>
-    `;
+    dateLabel.className = "history-date";
+    dateLabel.textContent = `${dateStr} · ${category}`;
+    statsLabel.className = "history-stats";
+    statsLabel.textContent = `${item.wpm} WPM · ${item.accuracy}% · Streak ${item.streak}`;
+    btn.append(dateLabel, statsLabel);
     btn.addEventListener("click", () => openAttemptModal(item));
     li.appendChild(btn);
     historyList.appendChild(li);
@@ -728,32 +1383,38 @@ function clearHistory() {
   refreshAnalytics();
 }
 
+let previousTypedText = "";
+
 /**
- * Track keystroke accuracy, streak, and per-letter mistakes as new characters are typed.
- * Using keystrokes ensures mistakes still count even if corrected with Backspace.
+ * Record mistakes from the changed portion of the input, including same-length edits.
  */
 function recordNewKeystrokes(typed) {
-  if (typed.length <= previousTypedLength) {
-    previousTypedLength = typed.length;
-    return;
+  let prefix = 0;
+  while (
+    prefix < previousTypedText.length &&
+    prefix < typed.length &&
+    previousTypedText[prefix] === typed[prefix]
+  ) {
+    prefix++;
   }
 
-  const limit = Math.min(typed.length, currentPassage.length);
-  for (let i = previousTypedLength; i < limit; i++) {
-    totalKeystrokes++;
-    if (typed[i] === currentPassage[i]) {
-      correctKeystrokes++;
-      currentStreak++;
-      if (currentStreak > longestStreak) {
-        longestStreak = currentStreak;
-      }
-    } else {
-      currentStreak = 0;
+  let suffix = 0;
+  while (
+    suffix < previousTypedText.length - prefix &&
+    suffix < typed.length - prefix &&
+    previousTypedText[previousTypedText.length - 1 - suffix] === typed[typed.length - 1 - suffix]
+  ) {
+    suffix++;
+  }
+
+  const changedEnd = Math.min(typed.length - suffix, currentPassage.length);
+  for (let i = prefix; i < changedEnd; i++) {
+    if (typed[i] !== currentPassage[i]) {
       const expected = currentPassage[i] === " " ? "Space" : currentPassage[i].toLowerCase();
       sessionMistakes[expected] = (sessionMistakes[expected] || 0) + 1;
     }
   }
-  previousTypedLength = typed.length;
+  previousTypedText = typed;
 }
 
 /**
@@ -919,9 +1580,7 @@ function resetPractice() {
   currentPassage = pickRandomPassage();
   startTime = null;
   isFinished = false;
-  previousTypedLength = 0;
-  totalKeystrokes = 0;
-  correctKeystrokes = 0;
+  previousTypedText = "";
   currentStreak = 0;
   longestStreak = 0;
   sessionMistakes = {};
@@ -939,6 +1598,9 @@ function resetPractice() {
 categoryButtons.forEach((btn) => {
   btn.addEventListener("click", () => selectCategory(btn.dataset.category));
 });
+lessonStartButton.addEventListener("click", startGuideLesson);
+lessonPreviousButton.addEventListener("click", () => selectGuideLesson(activeLessonIndex - 1));
+lessonNextButton.addEventListener("click", () => selectGuideLesson(activeLessonIndex + 1));
 difficultySelect.addEventListener("change", (e) => {
   selectedDifficulty = e.target.value;
   resetPractice();
@@ -973,11 +1635,24 @@ attemptModal.addEventListener("click", (e) => {
   if (e.target === attemptModal) closeAttemptModal();
 });
 document.addEventListener("keydown", (e) => {
+  if (currentCategory === "Finger Placement Guide" && guidePracticeActive) {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    if ((e.key === "Shift" || e.key === "CapsLock") && !exerciseTargets[exerciseIndex].code.startsWith("Shift")) return;
+    const code = e.code || (CHARACTER_KEYS[e.key.toLowerCase()] && CHARACTER_KEYS[e.key.toLowerCase()].code);
+    if (!code) return;
+    e.preventDefault();
+    const key = KEYBOARD_ROWS.flat().find((item) => item.code === code);
+    handleGuideKey(code, key ? key.label : e.key);
+    return;
+  }
   if (e.key === "Escape" && !attemptModal.classList.contains("hidden")) {
     closeAttemptModal();
   }
 });
 
 // Start the app
+renderKeyboard();
+renderHandsAndLegend();
+renderFingerGuide();
 resetPractice();
 refreshAnalytics();

@@ -4,6 +4,7 @@ A calm, dark-glassmorphism typing practice & analytics web app built with plain 
 
 ## Features
 - **Practice Categories:** Paragraph, Poetry, Story, Technical, and Custom Text.
+- **Finger Placement Guide:** An eight-lesson beginner course with a color-coded interactive QWERTY keyboard, synchronized finger diagram, guided physical-key practice, progress tracking, and localStorage resume.
 - **Pre-Start Settings:** Choose Difficulty (`Easy`, `Medium`, `Hard`), Duration (`30s`, `60s`, `120s`, `Unlimited`), and Passage Length (`Short`, `Medium`, `Long`).
 - **Focused Typing Display:** Type directly against the displayed passage, with green/red letter marking, a smooth caret, and a subtle click-to-focus prompt. Backspace works naturally.
 - **Live Typing Stats:** Real-time WPM, Accuracy %, Correct/Incorrect counts, Remaining Time, and Current Streak.

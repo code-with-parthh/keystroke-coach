@@ -21,8 +21,10 @@
       <button class="tab-btn" type="button" data-category="Story">Story</button>
       <button class="tab-btn" type="button" data-category="Technical">Technical</button>
       <button class="tab-btn" type="button" data-category="Custom Text">Custom Text</button>
+      <button class="tab-btn guide-tab" type="button" data-category="Finger Placement Guide">Finger Placement Guide</button>
     </nav>
 
+    <div id="practice-view" class="content-stack">
     <!-- Pre-start Settings -->
     <section class="card settings-bar" aria-label="Practice settings">
       <div class="setting-group">
@@ -239,6 +241,108 @@
       <ul id="history-list" class="history-list">
         <li class="muted-text">Complete a passage to see your history.</li>
       </ul>
+    </section>
+    </div>
+
+    <section id="finger-guide" class="card finger-guide hidden" aria-labelledby="guide-title">
+      <div class="guide-header">
+        <div>
+          <span class="eyebrow">TYPE SENSE · BEGINNER COURSE</span>
+          <h2 id="guide-title">Finger Placement Guide</h2>
+          <p class="muted-text">Build confidence one key at a time. Follow the lesson, watch the finger guide, then practise on your keyboard.</p>
+        </div>
+        <div class="course-progress-ring" aria-label="Course completion">
+          <strong id="course-completion">0%</strong>
+          <span>complete</span>
+        </div>
+      </div>
+
+      <div class="guide-dashboard" aria-label="Course progress">
+        <div class="guide-stat"><span>Total lessons</span><strong id="guide-total-lessons">8</strong></div>
+        <div class="guide-stat"><span>Completed</span><strong id="guide-completed-lessons">0 / 8</strong></div>
+        <div class="guide-stat"><span>Current lesson</span><strong id="guide-current-lesson">Lesson 1</strong></div>
+        <div class="guide-stat"><span>Practice accuracy</span><strong id="guide-accuracy">—</strong></div>
+        <div class="guide-stat"><span>Keys learned</span><strong id="guide-keys-learned">0</strong></div>
+      </div>
+      <div class="learned-key-summary">
+        <strong>Keys successfully learned</strong>
+        <div id="guide-learned-key-list" class="learned-key-list" aria-live="polite">
+          <span class="muted-text">Your practiced keys will appear here.</span>
+        </div>
+      </div>
+
+      <div class="guide-layout">
+        <aside class="lesson-sidebar" aria-label="Course lessons">
+          <h3>Your learning path</h3>
+          <ol id="lesson-list" class="lesson-list"></ol>
+        </aside>
+
+        <article class="lesson-panel">
+          <div class="lesson-heading">
+            <span id="lesson-stage" class="eyebrow">LESSON 1 OF 8</span>
+            <h3 id="lesson-title">Understanding the Keyboard</h3>
+            <p id="lesson-description" class="muted-text"></p>
+          </div>
+
+          <div class="lesson-teaching">
+            <div class="lesson-concept">
+              <span class="concept-icon" aria-hidden="true">01</span>
+              <div>
+                <h4>What to know</h4>
+                <p id="lesson-explanation"></p>
+              </div>
+            </div>
+            <div class="lesson-example">
+              <span class="example-label">SIMPLE EXAMPLE</span>
+              <p id="lesson-example"></p>
+            </div>
+          </div>
+
+          <div class="lesson-practice">
+            <div class="practice-heading">
+              <div>
+                <span class="eyebrow">GUIDED PRACTICE</span>
+                <h4 id="exercise-title">Get to know the keys</h4>
+              </div>
+              <span id="exercise-progress" class="exercise-progress">Ready when you are</span>
+            </div>
+            <p id="lesson-instruction" class="lesson-instruction"></p>
+            <div class="target-line">
+              <span>YOUR NEXT KEY</span>
+              <strong id="target-key">A</strong>
+              <span id="target-finger" class="target-finger">Left pinky</span>
+            </div>
+            <div id="lesson-feedback" class="lesson-feedback" role="status" aria-live="polite">
+              Read the lesson, then start the guided practice.
+            </div>
+          </div>
+
+          <div class="finger-demo-card">
+            <div class="visual-title">
+              <div>
+                <span class="eyebrow">LIVE FINGER MAP</span>
+                <h4>Hands & keyboard</h4>
+              </div>
+              <p id="finger-tip">Your highlighted finger will appear here.</p>
+            </div>
+            <div id="hand-diagram" class="hand-diagram" aria-label="Finger placement diagram"></div>
+            <div class="keyboard-heading">
+              <span>QWERTY KEYBOARD</span>
+              <span class="muted-text">Color shows which finger to use</span>
+            </div>
+            <div id="virtual-keyboard" class="virtual-keyboard" aria-label="Interactive QWERTY keyboard"></div>
+            <div id="finger-legend" class="finger-legend" aria-label="Finger color legend"></div>
+          </div>
+
+          <div class="lesson-footer">
+            <button id="lesson-start-btn" class="btn btn-primary" type="button">Start lesson 1</button>
+            <div class="lesson-navigation">
+              <button id="lesson-previous-btn" class="btn btn-secondary" type="button">Previous lesson</button>
+              <button id="lesson-next-btn" class="btn btn-primary" type="button" disabled>Complete practice to continue</button>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
